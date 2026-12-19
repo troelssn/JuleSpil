@@ -76,6 +76,12 @@ export default function App() {
                   ),
                 }))
               }
+              onSetAll={(selected) =>
+                setState((s) => ({
+                  ...s,
+                  games: s.games.map((g) => ({ ...g, selected })),
+                }))
+              }
               onOpen={(id) =>
                 state.players.length < 2 ? go("hold") : setOpenGame(id)
               }
