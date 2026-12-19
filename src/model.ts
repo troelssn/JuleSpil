@@ -10,6 +10,8 @@ export type Game = {
   name: string;
   emoji: string;
   description: string;
+  /** What you need to play, one item per entry (fx "6 plastikkopper"). */
+  equipment?: string[];
   mode: ScoreMode;
   /** For point mode: true when the lowest score wins (fx færrest strafpoint). */
   lowWins?: boolean;
@@ -114,6 +116,15 @@ export function standings(state: State): Standing[] {
         : i + 1;
   });
   return rows;
+}
+
+/** One line explaining how the winner of a game is found. */
+export function winText(game: Game) {
+  if (game.mode === "placering")
+    return "🏁 Placering: giv holdene 1., 2., 3. plads osv. Reglerne ovenfor siger, hvem der vinder.";
+  return game.lowWins
+    ? "🔢 Point: tæl point for hvert hold. Færrest point vinder."
+    : "🔢 Point: tæl point for hvert hold. Flest point vinder.";
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);

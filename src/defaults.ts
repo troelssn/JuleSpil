@@ -12,8 +12,78 @@ const g = (
   name,
   mode,
   description,
+  equipment: EQUIPMENT[id] ?? [],
   selected: true,
 });
+
+/** What each game needs. Amounts are for two teams; scale up for more. */
+const EQUIPMENT: Record<string, string[]> = {
+  "kop-haender": [
+    "4 plastikkopper pr. hold (én til hver hånd)",
+    "En pose vatkugler",
+    "1 spand eller skål pr. hold",
+    "Stopur (telefonen)",
+  ],
+  "pust-dem-ned": [
+    "10 plastikkopper",
+    "10 skumfiduser eller bordtennisbolde",
+    "Et langt bord",
+  ],
+  minefelt: [
+    "15–20 plastikkopper",
+    "1 bind for øjnene pr. hold",
+    "Stopur (telefonen)",
+  ],
+  "bold-kop-til-kop": [
+    "6–8 plastikkopper pr. hold",
+    "Vand",
+    "1 bordtennisbold pr. hold",
+    "Køkkenrulle til spild",
+  ],
+  ballonspillet: [
+    "1 ballon pr. hold (+ ekstra)",
+    "5–6 plastikkopper pr. hold",
+    "Et bord",
+  ],
+  "roer-ikke-farven": [
+    "Farvede papirark (mindst 4 farver)",
+    "En leder, der råber farverne",
+  ],
+  "stabl-i-blinde": [
+    "6–10 plastikkopper pr. hold",
+    "1 bind for øjnene pr. hold",
+  ],
+  "pust-lysene-ud": [
+    "10–20 fyrfadslys",
+    "Lighter eller tændstikker",
+    "Et brandsikkert underlag",
+  ],
+  "sig-ikke-tallet": ["Intet udstyr – kun stemmer"],
+  "flip-cup-kryds-bolle": [
+    "Malertape til kryds-og-bolle-gitteret",
+    "5 plastikkopper i hver af to farver",
+    "Et bord",
+  ],
+  "ballon-airhockey": [
+    "2 brædder eller bøger som bander",
+    "1 plastikkop som puck",
+    "Balloner (gerne mange)",
+    "Et bord",
+  ],
+  "rul-serpentinen": ["1 rulle crepepapir eller serpentine pr. hold"],
+  "skumfidus-sugeroer": [
+    "10 plastikkopper",
+    "10 skumfiduser",
+    "1 sugerør pr. hold",
+  ],
+  "hungry-hippo": [
+    "1 plastikkop eller skål pr. hold",
+    "Mange bolde eller skumfiduser",
+    "Gulvplads (og et tæppe)",
+    "Stopur (telefonen)",
+  ],
+  "snup-koppen": ["1 plastikkop pr. par", "En leder, der råber"],
+};
 
 /**
  * Starting list: the 15 games from the user's Facebook list "Julelege".

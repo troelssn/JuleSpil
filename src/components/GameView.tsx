@@ -6,6 +6,7 @@ import {
   type GameResult,
   type Player,
 } from "../model";
+import { EquipmentList } from "./GameDetails";
 
 type Props = {
   game: Game;
@@ -48,12 +49,18 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
         <span className="game-emoji big">{game.emoji}</span> {game.name}
       </h2>
       {game.description && <p className="rules">{game.description}</p>}
+      {game.equipment && game.equipment.length > 0 && (
+        <details className="equip-box">
+          <summary>🧰 Udstyr ({game.equipment.length})</summary>
+          <EquipmentList items={game.equipment} />
+        </details>
+      )}
 
       {game.mode === "placering" ? (
         <>
           <p className="hint">
-            Tryk på holdene i den rækkefølge de bliver færdige. Tryk igen for
-            at fortryde.
+            Tryk på holdene i den rækkefølge de bliver færdige. Tryk igen for at
+            fortryde.
           </p>
           <ul className="list">
             {players.map((p) => {
