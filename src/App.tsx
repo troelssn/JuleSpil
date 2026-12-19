@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Games } from "./components/Games";
 import { GameView } from "./components/GameView";
 import { Players } from "./components/Players";
@@ -18,10 +18,12 @@ export default function App() {
     ? state.games.find((g) => g.id === openGame)
     : undefined;
 
+  // Every new screen starts at the top. On a long list (iPad) it otherwise opens mid-page.
+  useEffect(() => window.scrollTo(0, 0), [tab, openGame]);
+
   const go = (t: Tab) => {
     setOpenGame(null);
     setTab(t);
-    window.scrollTo(0, 0);
   };
 
   return (

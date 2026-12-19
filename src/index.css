@@ -471,6 +471,7 @@ td.strong {
   gap: 4px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
   background: rgba(11, 46, 31, 0.94);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border-top: 3px solid var(--gold);
 }
@@ -495,4 +496,44 @@ td.strong {
 .tabs button.on {
   background: var(--red);
   color: #fff;
+}
+
+/* Touch: no double-tap zoom on fast +/- taps, no text selection or callout on long press. */
+button,
+label,
+.card {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* iPad: wider column and a little larger, so it reads well from across the table. */
+@media (min-width: 700px) {
+  #root {
+    max-width: 760px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  :root {
+    font-size: 18px;
+  }
+  .top h1 {
+    font-size: 3.6rem;
+  }
+  .panel {
+    padding: 26px 28px 24px;
+  }
+}
+@media (min-width: 1000px) {
+  /* iPad landscape: players and games side by side in two columns. */
+  .list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .podium {
+    grid-template-columns: 1fr;
+  }
 }
