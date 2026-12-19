@@ -42,27 +42,51 @@ async function setUpEvening(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("choosing games", () => {
-  it("starts on step 1 with all 15 games", () => {
+  it("starts on step 1 with the 9 games", () => {
     start();
     expect(heading()).toHaveTextContent("Vælg aftenens spil");
     expect(screen.getAllByRole("checkbox")).toHaveLength(DEFAULT_GAMES.length);
+    expect(DEFAULT_GAMES).toHaveLength(9);
   });
 
-  it("every ✎ button opens the editor and Annullér goes back", async () => {
-    const user = start();
+  it("the cut games are gone (blindfolds, balloons, candles, boards, streamers)", () => {
+    start();
+    for (const name of [
+      "Minefelt med bind for øjnene",
+      "Stabl kopper i blinde",
+      "Ballonspillet",
+      "Pust lysene ud",
+      "Ballon-airhockey",
+      "Rul serpentinen af",
+    ])
+      expect(screen.queryByText(name)).toBeNull();
+    const all = DEFAULT_GAMES.flatMap((g) => g.equipment ?? []).join(" | ");
+    expect(all).not.toMatch(
+      /bind for øjnene|ballon|fyrfadslys|brædder|crepepapir|serpentine/i,
+    );
+  });
+
+  it("games cannot be edited, added or deleted", () => {
+    start();
+    expect(screen.queryByRole("button", { name: /^Ret / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Nyt spil/ })).toBeNull();
+    expect(screen.queryByText(/Slet spillet/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Udstyr til/ })).toBeNull();
+  });
+
+  it("shows each game's equipment right on its card", () => {
+    start();
     for (const g of DEFAULT_GAMES) {
-      await user.click(screen.getByRole("button", { name: `Ret ${g.name}` }));
-      expect(heading()).toHaveTextContent("Ret spil");
-      expect(screen.getByLabelText("Navn")).toHaveValue(g.name);
-      expect(screen.getByLabelText(/Udstyr/)).toHaveValue(
-        (g.equipment ?? []).join("\n"),
-      );
-      await user.click(screen.getByRole("button", { name: "Annullér" }));
-      expect(heading()).toHaveTextContent("Vælg aftenens spil");
+      const list = screen.getByRole("list", { name: `Udstyr til ${g.name}` });
+      expect(
+        within(list)
+          .getAllByRole("listitem")
+          .map((li) => li.textContent),
+      ).toEqual(g.equipment);
     }
   });
 
-  it("every ℹ️ button shows equipment, rules and how to win", async () => {
+  it("every ℹ️ button shows equipment, rules and how points are given, without ✎", async () => {
     const user = start();
     for (const g of DEFAULT_GAMES) {
       await user.click(
@@ -70,13 +94,10 @@ describe("choosing games", () => {
       );
       const dialog = screen.getByRole("dialog");
       expect(dialog).toHaveTextContent(g.name);
-      expect(dialog).toHaveTextContent("Udstyr");
       for (const item of g.equipment ?? [])
         expect(within(dialog).getByText(item)).toBeTruthy();
       expect(dialog).toHaveTextContent(g.description);
-      expect(dialog).toHaveTextContent(
-        g.mode === "placering" ? "Placering" : "Point",
-      );
+      expect(within(dialog).queryByRole("button", { name: /Ret/ })).toBeNull();
       await user.click(within(dialog).getByRole("button", { name: "Luk" }));
       expect(screen.queryByRole("dialog")).toBeNull();
     }
@@ -97,72 +118,33 @@ describe("choosing games", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("goes from details to the editor", async () => {
-    const user = start();
-    await user.click(
-      screen.getByRole("button", { name: /Detaljer om Ballonspillet/ }),
-    );
-    await user.click(screen.getByRole("button", { name: /Ret spillet/ }));
-    expect(heading()).toHaveTextContent("Ret spil");
-    expect(screen.getByLabelText("Navn")).toHaveValue("Ballonspillet");
-  });
-
-  it("shows one equipment list for all chosen games", async () => {
+  it("unticking a game removes it from the evening and is saved", async () => {
     const user = start();
     await user.click(screen.getByRole("checkbox", { name: /Kop-hænder/ }));
     await user.click(
-      screen.getByRole("button", { name: /Udstyr til de valgte spil/ }),
+      screen.getByRole("button", { name: /Videre: opret hold/ }),
     );
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent(
-      `de ${DEFAULT_GAMES.length - 1} valgte spil`,
+    await addTeams(user, ["Hold Rudolf", "Mormor"]);
+    await user.click(screen.getByRole("button", { name: /Start spillene/ }));
+    expect(
+      screen.queryByRole("button", { name: /^\d+.*Kop-hænder/ }),
+    ).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^\d+/ })).toHaveLength(
+      DEFAULT_GAMES.length - 1,
     );
-    expect(dialog).not.toHaveTextContent("Kop-hænder");
-    expect(dialog).toHaveTextContent("Pust lysene ud");
-    expect(dialog).toHaveTextContent("fyrfadslys");
-  });
-
-  it("saves changes to name, rules and equipment", async () => {
-    const user = start();
-    await user.click(screen.getByRole("button", { name: "Ret Kop-hænder" }));
-    const name = screen.getByLabelText("Navn");
-    await user.clear(name);
-    await user.type(name, "Kop-hænder deluxe");
-    const eq = screen.getByLabelText(/Udstyr/);
-    await user.clear(eq);
-    await user.type(eq, "  Spand  {Enter}{Enter}Vatkugler");
-    await user.click(screen.getByRole("button", { name: "Gem" }));
-
-    await user.click(
-      screen.getByRole("button", { name: "Detaljer om Kop-hænder deluxe" }),
-    );
-    const items = within(screen.getByRole("dialog")).getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual(["Spand", "Vatkugler"]);
-
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(saved.games[0].name).toBe("Kop-hænder deluxe");
+    expect(
+      saved.games.find((g: { id: string }) => g.id === "kop-haender").selected,
+    ).toBe(false);
   });
 
-  it("cannot save a game without a name", async () => {
+  it("the game list shows equipment under each game too", async () => {
     const user = start();
-    await user.click(screen.getByRole("button", { name: "Ret Snup koppen" }));
-    await user.clear(screen.getByLabelText("Navn"));
-    expect(screen.getByRole("button", { name: "Gem" })).toBeDisabled();
-  });
-
-  it("creates and deletes a new game", async () => {
-    const user = start();
-    await user.click(screen.getByRole("button", { name: "+ Nyt spil" }));
-    expect(heading()).toHaveTextContent("Nyt spil");
-    await user.type(screen.getByLabelText("Navn"), "Nissehop");
-    await user.type(screen.getByLabelText(/Udstyr/), "Sækkestol");
-    await user.click(screen.getByRole("button", { name: "🔢 Point" }));
-    await user.click(screen.getByRole("button", { name: "Gem" }));
-    expect(screen.getByRole("checkbox", { name: /Nissehop/ })).toBeChecked();
-
-    await user.click(screen.getByRole("button", { name: "Ret Nissehop" }));
-    await user.click(screen.getByRole("button", { name: "Slet spillet" }));
-    expect(screen.queryByText("Nissehop")).toBeNull();
+    await setUpEvening(user);
+    for (const g of DEFAULT_GAMES)
+      expect(
+        screen.getByRole("list", { name: `Udstyr til ${g.name}` }),
+      ).toBeInTheDocument();
   });
 });
 
@@ -173,7 +155,7 @@ describe("teams and playing", () => {
 
     // Placement game: Mormor first, Hold Rudolf second.
     await user.click(
-      screen.getByRole("button", { name: /^\d+.*Rul serpentinen af/ }),
+      screen.getByRole("button", { name: /^\d+.*Pust dem ned/ }),
     );
     await user.click(screen.getByRole("button", { name: /Mormor/ }));
     await user.click(screen.getByRole("button", { name: /Hold Rudolf/ }));
@@ -182,10 +164,12 @@ describe("teams and playing", () => {
     await user.click(screen.getByRole("button", { name: /Alle spil/ }));
 
     // Point game: Hold Rudolf 2, Mormor 0.
-    await user.click(
-      screen.getByRole("button", { name: /^\d+\s*🕯️\s*Pust lysene ud/ }),
-    );
-    expect(screen.getByText(/Udstyr \(/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^\d+.*Snup koppen/ }));
+    expect(
+      within(
+        screen.getByRole("list", { name: "Udstyr til Snup koppen" }),
+      ).getByText("1 plastikkop pr. par"),
+    ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Plus for Hold Rudolf" }),
     );
@@ -199,7 +183,7 @@ describe("teams and playing", () => {
     // 2 teams: a win = 2 stars, 2nd place = 1 star. 3 stars each, 1 win each → shared 1st.
     expect(rows[0]).toMatch(/3 ⭐/);
     expect(rows[1]).toMatch(/3 ⭐/);
-    expect(screen.getByText("2 af 15 spil er spillet.")).toBeTruthy();
+    expect(screen.getByText("2 af 9 spil er spillet.")).toBeTruthy();
   });
 
   it("starts a game from its details", async () => {
@@ -218,7 +202,7 @@ describe("teams and playing", () => {
     const user = start({
       players: [],
       games: DEFAULT_GAMES,
-      results: { x: {} },
+      results: { "kop-haender": { order: [], points: {}, finished: false } },
     });
     expect(heading()).toHaveTextContent("Aftenens spil");
     await user.click(screen.getByRole("button", { name: /Opret hold først/ }));
@@ -352,6 +336,19 @@ describe("saved data from older or broken versions", () => {
     ],
     ["a game with no name or rules", { games: [{ id: "q" }] }],
     [
+      "a cut game that was being played",
+      {
+        players: [
+          { id: "a", name: "A", emoji: "🎅" },
+          { id: "b", name: "B", emoji: "🤶" },
+        ],
+        games: [{ id: "minefelt", name: "Minefelt", selected: true }],
+        results: {
+          minefelt: { order: ["a", "b"], points: {}, finished: true },
+        },
+      },
+    ],
+    [
       "results for a deleted game and team",
       {
         players: [],
@@ -360,22 +357,29 @@ describe("saved data from older or broken versions", () => {
     ],
   ];
 
-  it.each(cases)("%s: editing and details still work", async (_, saved) => {
-    const user = start(saved);
-    if (screen.queryByRole("button", { name: "Vælg spil" }))
-      await user.click(screen.getByRole("button", { name: "Vælg spil" }));
-    const edit = screen.getAllByRole("button", { name: /^Ret / })[0];
-    await user.click(edit);
-    expect(heading()).toHaveTextContent("Ret spil");
-    await user.click(screen.getByRole("button", { name: "Annullér" }));
-    await user.click(
-      screen.getAllByRole("button", { name: /^Detaljer om / })[0],
-    );
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Luk" }));
-    await user.click(screen.getByRole("button", { name: /Stilling/ }));
-    expect(heading()).toHaveTextContent("Stillingen");
-  });
+  it.each(cases)(
+    "%s: choosing, details and standings still work",
+    async (_, saved) => {
+      const user = start(saved);
+      if (screen.queryByRole("button", { name: "Vælg spil" }))
+        await user.click(screen.getByRole("button", { name: "Vælg spil" }));
+      expect(screen.getAllByRole("checkbox")).toHaveLength(
+        DEFAULT_GAMES.length,
+      );
+      await user.click(screen.getAllByRole("checkbox")[0]);
+      await user.click(
+        screen.getAllByRole("button", { name: /^Detaljer om / })[0],
+      );
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Luk" }));
+      await user.click(screen.getByRole("button", { name: /Stilling/ }));
+      expect(heading()).toHaveTextContent("Stillingen");
+      expect(screen.queryByRole("alert")).toBeNull();
+      // Results for cut or unknown games never count in the standings.
+      expect(document.body.textContent).not.toMatch(/[1-9]\d* ⭐/);
+      expect(screen.queryByText(/^[1-9]\d* af \d+ spil er spillet/)).toBeNull();
+    },
+  );
 });
 
 describe("error safety net", () => {

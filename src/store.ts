@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_GAMES } from "./defaults";
-import type { Game, GameResult, Player, State } from "./model";
+import type { GameResult, Player, State } from "./model";
 
 export const STORAGE_KEY = "julespil-v1";
 
@@ -18,25 +18,6 @@ const str = (x: unknown, fallback = "") =>
 function cleanPlayer(x: unknown): Player | null {
   if (!isObj(x) || typeof x.id !== "string" || !x.id) return null;
   return { id: x.id, name: str(x.name, "Hold"), emoji: str(x.emoji, "🎅") };
-}
-
-function cleanGame(x: unknown): Game | null {
-  if (!isObj(x) || typeof x.id !== "string" || !x.id) return null;
-  const known = DEFAULT_GAMES.find((d) => d.id === x.id);
-  const equipment = Array.isArray(x.equipment)
-    ? x.equipment.filter((e): e is string => typeof e === "string")
-    : known?.equipment; // games saved before equipment existed get it from the defaults
-  return {
-    id: x.id,
-    name: str(x.name, known?.name ?? "Spil"),
-    emoji: str(x.emoji, known?.emoji ?? "🎄"),
-    description: str(x.description, known?.description ?? ""),
-    equipment,
-    mode: x.mode === "point" ? "point" : "placering",
-    lowWins: x.lowWins === true,
-    selected: x.selected !== false,
-    custom: x.custom === true,
-  };
 }
 
 function cleanResult(x: unknown): GameResult | null {
@@ -72,20 +53,44 @@ export function parseState(raw: string | null): State {
     return initial();
   }
   if (!isObj(s)) return initial();
-  const games = Array.isArray(s.games)
-    ? uniqueById(s.games.map(cleanGame))
-    : DEFAULT_GAMES;
+  // The games come from the code and cannot be edited. Only which ones are chosen is
+  // taken from the saved data, so removed or old custom games simply disappear.
+  // The first saved entry for an id wins.
+  const saved = new Map<string, Record<string, unknown>>();
+  if (Array.isArray(s.games))
+    for (const g of s.games)
+      if (isObj(g) && typeof g.id === "string" && !saved.has(g.id))
+        saved.set(g.id, g);
+  const games = DEFAULT_GAMES.map((d) => ({
+    ...d,
+    selected: saved.has(d.id)
+      ? saved.get(d.id)!.selected !== false
+      : d.selected,
+  }));
+
+  // Results only count for today's games, scored by today's rule. Decided 2026-12-19:
+  // results for cut or self-made games, and for games whose scoring rule was edited in
+  // an earlier version, are dropped (they were test data from the first day).
+  const scoredAsToday = (id: string) => {
+    const d = DEFAULT_GAMES.find((x) => x.id === id);
+    if (!d) return false;
+    const g = saved.get(id);
+    if (!g) return true;
+    const mode = g.mode === undefined ? d.mode : g.mode;
+    const lowWins = g.lowWins === undefined ? !!d.lowWins : g.lowWins === true;
+    return mode === d.mode && lowWins === !!d.lowWins;
+  };
   const results: Record<string, GameResult> = {};
   if (isObj(s.results))
     for (const [k, v] of Object.entries(s.results)) {
       const r = cleanResult(v);
-      if (r) results[k] = r;
+      if (r && scoredAsToday(k)) results[k] = r;
     }
   return {
     players: Array.isArray(s.players)
       ? uniqueById(s.players.map(cleanPlayer))
       : [],
-    games: games.length ? games : DEFAULT_GAMES,
+    games,
     results,
   };
 }

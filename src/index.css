@@ -354,17 +354,7 @@ input[type="checkbox"] {
 .game-tile .num {
   font-weight: 900;
   color: var(--red);
-  width: 1.5ch;
-}
-.game-tile.done {
-  background: #f1fbf4;
-  border-color: #9fd3b0;
-}
-.game-tile.busy {
-  border-color: var(--gold);
-}
-.game-tile .status {
-  font-size: 1.3rem;
+  min-width: 1.5ch;
 }
 .game-title {
   display: flex;
@@ -398,23 +388,6 @@ input[type="checkbox"] {
   border-radius: 12px;
   padding: 12px 14px;
   text-align: center;
-}
-.emoji-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.emoji-pick button {
-  font-size: 1.5rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 2px solid #eee2d2;
-  background: #fff;
-}
-.emoji-pick button.on {
-  border-color: var(--red);
-  background: #ffeef0;
 }
 .seg {
   display: flex;
@@ -551,6 +524,10 @@ html {
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* The evening's games stay in one column: two columns left ~100px for a name. */
+  .list.play-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .podium {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -651,30 +628,6 @@ body.no-scroll {
   position: absolute;
   left: 10px;
 }
-.kit-game h3 {
-  color: var(--red-dark);
-}
-.kit-btn {
-  margin-bottom: 12px;
-  min-height: 44px;
-}
-.equip-box {
-  margin: 0 0 14px;
-  background: #f1fbf4;
-  border: 2px solid #9fd3b0;
-  border-radius: 12px;
-  padding: 8px 12px;
-}
-.equip-box summary {
-  font-weight: 800;
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.equip-box .equipment {
-  margin-top: 8px;
-}
 .tile-row {
   gap: 8px;
 }
@@ -687,4 +640,113 @@ body.no-scroll {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Equipment on each game's card */
+.equip-inline {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #e3d3bd;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
+.equip-label {
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--green-700);
+  white-space: nowrap;
+}
+.equip-inline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.equip-inline li {
+  background: #fdf3e3;
+  border: 1px solid #f1d9b5;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+/* Once the evening runs: one muted line "🧰 Udstyr: a · b · c" instead of chips. */
+.equip-inline.compact {
+  display: block;
+  border-top: none;
+  margin-top: 2px;
+  padding-top: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.equip-inline.compact .equip-label {
+  margin-right: 4px;
+}
+.equip-inline.compact ul,
+.equip-inline.compact li {
+  display: inline;
+}
+.equip-inline.compact li {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+.equip-inline.compact li + li::before {
+  content: " · ";
+}
+.game-view .equip-inline.compact {
+  margin: 0 0 12px;
+}
+
+/* Bigger game buttons in "Aftenens spil" */
+.game-card {
+  padding: 6px 8px 10px;
+}
+.game-card.done {
+  background: #f1fbf4;
+  border-color: #9fd3b0;
+}
+.game-card.busy {
+  border-color: var(--gold);
+}
+.game-tile {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  min-height: 72px;
+  padding: 8px 4px;
+  gap: 8px;
+}
+.game-tile:active,
+.game-tile:hover {
+  background: #faf1e4;
+}
+.game-tile .game-emoji {
+  font-size: 2rem;
+}
+/* min-width: 0 + anywhere: a long word ("skumfidusen") wraps instead of running over ▶. */
+.game-tile .name {
+  font-size: 1.2rem;
+  line-height: 1.25;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.game-tile .num {
+  font-size: 1.2rem;
+}
+.game-tile .status {
+  font-size: 1.3rem;
 }

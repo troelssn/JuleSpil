@@ -58,10 +58,7 @@ export function Sheet({
 }
 
 export function EquipmentList({ items }: { items: string[] | undefined }) {
-  if (!items?.length)
-    return (
-      <p className="hint">Intet udstyr angivet. Tilføj det under ✎ Ret.</p>
-    );
+  if (!items?.length) return <p className="hint">Intet særligt udstyr.</p>;
   return (
     <ul className="equipment">
       {items.map((item, i) => (
@@ -75,13 +72,11 @@ export function EquipmentList({ items }: { items: string[] | undefined }) {
 export function GameDetails({
   game,
   onClose,
-  onEdit,
   onStart,
   onNeedTeams,
 }: {
   game: Game;
   onClose: () => void;
-  onEdit?: () => void;
   onStart?: () => void;
   /** Shown instead of ▶ when the game is chosen but there are no teams yet. */
   onNeedTeams?: () => void;
@@ -117,36 +112,6 @@ export function GameDetails({
           Opret hold først →
         </button>
       )}
-      {onEdit && (
-        <button className="btn btn-ghost wide" onClick={onEdit}>
-          ✎ Ret spillet
-        </button>
-      )}
-    </Sheet>
-  );
-}
-
-/** One combined list of what to find before the evening, game by game. */
-export function KitList({
-  games,
-  onClose,
-}: {
-  games: Game[];
-  onClose: () => void;
-}) {
-  return (
-    <Sheet title="🧰 Udstyr til aftenen" onClose={onClose}>
-      <p className="hint">
-        Det skal I bruge til de {games.length} valgte spil.
-      </p>
-      {games.map((g) => (
-        <section key={g.id} className="kit-game">
-          <h3>
-            {g.emoji} {g.name}
-          </h3>
-          <EquipmentList items={g.equipment} />
-        </section>
-      ))}
     </Sheet>
   );
 }
