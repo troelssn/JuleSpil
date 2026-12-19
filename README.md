@@ -2,12 +2,12 @@
 
 En lille web-app til telefonen, der holder styr på juleaftenens spil.
 
-1. **Spillere**: skriv navnene på dem, der er med.
-2. **Spil**: vælg aftenens julespil. Du kan rette dem og lave dine egne.
-3. **Spil dem**: tryk på et spil og giv placeringer eller point.
+1. **Spil**: vælg aftenens julespil. Du kan rette dem og lave dine egne.
+2. **Hold**: opret holdene. Et hold kan godt være én person.
+3. **Spil dem**: tryk på et spil og giv holdene placeringer eller point.
 4. **Stilling**: se hvem der fører, og hvem der bliver årets julemester.
 
-Hvert spil giver stjerner efter placering. 1. plads får lige så mange stjerner, som der er spillere, 2. plads én mindre osv. Står to spillere lige, vinder den med flest sejre.
+Hvert spil giver stjerner efter placering. 1. plads får lige så mange stjerner, som der er hold, 2. plads én mindre osv. Står to hold lige, vinder den med flest sejre.
 
 Alt gemmes kun i telefonens browser (localStorage). Der er ingen server og ingen login.
 

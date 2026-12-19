@@ -6,13 +6,12 @@ import { Scoreboard } from "./components/Scoreboard";
 import { Snow } from "./components/Snow";
 import { useStore } from "./store";
 
-type Tab = "spillere" | "spil" | "stilling";
+type Tab = "hold" | "spil" | "stilling";
 
 export default function App() {
   const [state, setState] = useStore();
-  const [tab, setTab] = useState<Tab>(
-    state.players.length >= 2 ? "spil" : "spillere",
-  );
+  // Order of the evening: 1. choose games, 2. create teams/players, then play.
+  const [tab, setTab] = useState<Tab>("spil");
   const [openGame, setOpenGame] = useState<string | null>(null);
   const game = openGame
     ? state.games.find((g) => g.id === openGame)
@@ -51,7 +50,7 @@ export default function App() {
             }
             onBack={() => setOpenGame(null)}
           />
-        ) : tab === "spillere" ? (
+        ) : tab === "hold" ? (
           <Players
             players={state.players}
             onChange={(players) => setState((s) => ({ ...s, players }))}
@@ -61,7 +60,10 @@ export default function App() {
           <Games
             state={state}
             onGames={(games) => setState((s) => ({ ...s, games }))}
-            onOpen={setOpenGame}
+            onOpen={(id) =>
+              state.players.length < 2 ? go("hold") : setOpenGame(id)
+            }
+            onNeedPlayers={() => go("hold")}
           />
         ) : (
           <Scoreboard
@@ -73,16 +75,16 @@ export default function App() {
 
       <nav className="tabs">
         <button
-          className={tab === "spillere" && !game ? "on" : ""}
-          onClick={() => go("spillere")}
-        >
-          <span>🎅</span>Spillere
-        </button>
-        <button
           className={tab === "spil" || game ? "on" : ""}
           onClick={() => go("spil")}
         >
           <span>🎁</span>Spil
+        </button>
+        <button
+          className={tab === "hold" && !game ? "on" : ""}
+          onClick={() => go("hold")}
+        >
+          <span>👥</span>Hold
         </button>
         <button
           className={tab === "stilling" && !game ? "on" : ""}

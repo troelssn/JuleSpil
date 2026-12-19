@@ -29,7 +29,8 @@ export function Players({ players, onChange, onNext }: Props) {
 
   return (
     <section className="panel">
-      <h2>Hvem spiller med?</h2>
+      <p className="step">Trin 2 af 2</p>
+      <h2>Aftenens hold</h2>
       <form
         className="add-row"
         onSubmit={(e) => {
@@ -40,8 +41,8 @@ export function Players({ players, onChange, onNext }: Props) {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Navn"
-          aria-label="Navn på spiller"
+          placeholder="Holdnavn"
+          aria-label="Holdnavn"
           maxLength={20}
           enterKeyHint="done"
         />
@@ -52,7 +53,7 @@ export function Players({ players, onChange, onNext }: Props) {
 
       {players.length === 0 ? (
         <p className="hint">
-          Tilføj alle der er med, eller holdene hvis I spiller på hold (fx "Hold Rudolf"). Tryk på figuren for at skifte.
+          Opret holdene, fx "Hold Rudolf" eller bare "Mormor". Et hold kan godt være én person. Tryk på figuren for at skifte.
         </p>
       ) : (
         <ul className="list">
@@ -83,10 +84,10 @@ export function Players({ players, onChange, onNext }: Props) {
         disabled={players.length < 2}
         onClick={onNext}
       >
-        Vælg spil →
+        Start spillene →
       </button>
       {players.length === 1 && (
-        <p className="hint center">Der skal være mindst 2 spillere.</p>
+        <p className="hint center">Der skal være mindst 2 hold.</p>
       )}
     </section>
   );

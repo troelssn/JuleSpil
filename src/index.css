@@ -537,3 +537,12 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+.step {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
