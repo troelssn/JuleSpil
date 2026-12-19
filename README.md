@@ -1,4 +1,4 @@
-# JuleSpil 🎄
+# Familie julespillet 🎄
 
 En lille web-app til telefonen, der holder styr på juleaftenens spil.
 

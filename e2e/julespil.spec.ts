@@ -288,6 +288,16 @@ test("no screen is wider than the device (buttons stay reachable)", async ({
   page,
 }) => {
   const g = guard(page);
+  await expect(page).toHaveTitle("Familie julespillet");
+  // No star alone on a line: each star sits on the same line as a word.
+  const starLines = await page.locator(".top h1 .nowrap").evaluateAll((spans) =>
+    spans.map((sp) => {
+      const star = sp.querySelector(".star")!.getBoundingClientRect();
+      const r = sp.getBoundingClientRect();
+      return star.top >= r.top - 2 && star.bottom <= r.bottom + 2;
+    }),
+  );
+  expect(starLines).toEqual([true, true]);
   await g.check("step 1: choose games"); // long equipment text used to push ℹ️ off-screen
   // "Point · 👥 2 pr. hold" must not be cut to "2 …" on a small phone.
   expect(

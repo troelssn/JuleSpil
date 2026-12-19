@@ -35,8 +35,13 @@ export default function App() {
       <Snow />
       <header className="top">
         <h1>
-          <span className="star">★</span> JuleSpil{" "}
-          <span className="star">★</span>
+          {/* Each star stays with its word, so a line break never leaves a star alone. */}
+          <span className="nowrap">
+            <span className="star">★</span> Familie
+          </span>{" "}
+          <span className="nowrap">
+            julespillet <span className="star">★</span>
+          </span>
         </h1>
         <p className="tagline">Hvem bliver årets julemester?</p>
       </header>

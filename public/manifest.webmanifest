@@ -1,6 +1,6 @@
 {
-  "name": "JuleSpil",
-  "short_name": "JuleSpil",
+  "name": "Familie julespillet",
+  "short_name": "Familie julespillet",
   "description": "Hold styr på juleaftenens spil og find årets julemester.",
   "start_url": "/JuleSpil/",
   "scope": "/JuleSpil/",

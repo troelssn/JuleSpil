@@ -86,8 +86,10 @@ body {
 }
 .top h1 {
   font-family: "Mountains of Christmas", "Nunito", cursive;
-  font-size: 3rem;
-  margin: 0;
+  /* "Familie julespillet" on one line from ~390px wide, two lines on smaller phones. */
+  font-size: clamp(2.2rem, 10.5vw, 3rem);
+  line-height: 1.1;
+  margin: 0 0 10px;
   letter-spacing: 1px;
   text-shadow:
     0 3px 0 var(--red-dark),
@@ -513,7 +515,7 @@ html {
     font-size: 18px;
   }
   .top h1 {
-    font-size: 3.6rem;
+    font-size: clamp(2.2rem, 10.5vw, 3.6rem);
   }
   .panel {
     padding: 26px 28px 24px;
@@ -780,4 +782,7 @@ body.no-scroll {
 }
 .choose-top .btn {
   min-height: 44px;
+}
+.nowrap {
+  white-space: nowrap;
 }
