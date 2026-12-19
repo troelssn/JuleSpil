@@ -67,7 +67,7 @@ test("every ℹ️ button works, and there is nothing to edit", async ({
         e.getAttribute("aria-label")!.replace(/^Detaljer om /, ""),
       ),
     );
-  expect(names).toHaveLength(9);
+  expect(names).toHaveLength(8);
   for (const name of names) {
     // Equipment is on the card itself.
     await expect(
@@ -108,7 +108,7 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
     .getByRole("navigation")
     .getByRole("button", { name: /Stilling/ })
     .click();
-  await expect(page.getByText("2 af 9 spil er spillet.")).toBeVisible();
+  await expect(page.getByText("2 af 8 spil er spillet.")).toBeVisible();
   await g.check("standings");
 
   await page.reload();
@@ -116,7 +116,7 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
     .getByRole("navigation")
     .getByRole("button", { name: /Stilling/ })
     .click();
-  await expect(page.getByText("2 af 9 spil er spillet.")).toBeVisible();
+  await expect(page.getByText("2 af 8 spil er spillet.")).toBeVisible();
   await g.check("reload");
 });
 
@@ -124,7 +124,7 @@ test("game buttons are big, and names fit beside ▶", async ({ page }) => {
   const g = guard(page);
   await setUpEvening(page);
   const tiles = page.locator(".game-tile");
-  await expect(tiles).toHaveCount(9);
+  await expect(tiles).toHaveCount(8);
   const sizes = await tiles.evaluateAll((els) =>
     els.map((e) => {
       const name = e.querySelector(".name") as HTMLElement;
@@ -224,7 +224,7 @@ test("old or broken saved data never gives a blank page", async ({ page }) => {
     await page.reload();
     if (await page.getByRole("button", { name: "Vælg spil" }).isVisible())
       await page.getByRole("button", { name: "Vælg spil" }).click();
-    await expect(page.getByRole("checkbox")).toHaveCount(9);
+    await expect(page.getByRole("checkbox")).toHaveCount(8);
     await expect(page.getByText("Minefelt")).toHaveCount(0);
     await page
       .getByRole("button", { name: /^Detaljer om / })

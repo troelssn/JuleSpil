@@ -42,11 +42,11 @@ async function setUpEvening(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("choosing games", () => {
-  it("starts on step 1 with the 9 games", () => {
+  it("starts on step 1 with the 8 games", () => {
     start();
     expect(heading()).toHaveTextContent("Vælg aftenens spil");
     expect(screen.getAllByRole("checkbox")).toHaveLength(DEFAULT_GAMES.length);
-    expect(DEFAULT_GAMES).toHaveLength(9);
+    expect(DEFAULT_GAMES).toHaveLength(8);
   });
 
   it("the cut games are gone (blindfolds, balloons, candles, boards, streamers)", () => {
@@ -58,6 +58,7 @@ describe("choosing games", () => {
       "Pust lysene ud",
       "Ballon-airhockey",
       "Rul serpentinen af",
+      "Rør ikke farven", // cut on 2026-12-19 (PR #6)
     ])
       expect(screen.queryByText(name)).toBeNull();
     const all = DEFAULT_GAMES.flatMap((g) => g.equipment ?? []).join(" | ");
@@ -183,7 +184,7 @@ describe("teams and playing", () => {
     // 2 teams: a win = 2 stars, 2nd place = 1 star. 3 stars each, 1 win each → shared 1st.
     expect(rows[0]).toMatch(/3 ⭐/);
     expect(rows[1]).toMatch(/3 ⭐/);
-    expect(screen.getByText("2 af 9 spil er spillet.")).toBeTruthy();
+    expect(screen.getByText("2 af 8 spil er spillet.")).toBeTruthy();
   });
 
   it("starts a game from its details", async () => {
