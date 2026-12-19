@@ -1,0 +1,12 @@
+{
+  "name": "JuleSpil",
+  "short_name": "JuleSpil",
+  "description": "Hold styr på juleaftenens spil og find årets julemester.",
+  "start_url": "/JuleSpil/",
+  "scope": "/JuleSpil/",
+  "display": "standalone",
+  "background_color": "#0f3d29",
+  "theme_color": "#0f3d29",
+  "lang": "da",
+  "icons": [{ "src": "/JuleSpil/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
