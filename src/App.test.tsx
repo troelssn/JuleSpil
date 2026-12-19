@@ -63,7 +63,7 @@ describe("choosing games", () => {
       expect(screen.queryByText(name)).toBeNull();
     const all = DEFAULT_GAMES.flatMap((g) => g.equipment ?? []).join(" | ");
     expect(all).not.toMatch(
-      /bind for øjnene|ballon|fyrfadslys|brædder|crepepapir|serpentine/i,
+      /bind for øjnene|ballon|fyrfadslys|brædder|crepepapir|serpentine|farvede papirark/i,
     );
   });
 
