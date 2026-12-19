@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Game, State } from "../model";
+import { perTeamShort, type Game, type State } from "../model";
 import { GameDetails } from "./GameDetails";
 
 type Props = {
@@ -97,6 +97,7 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
                     <span className="name">{g.name}</span>
                     <span className="sub">
                       {g.mode === "placering" ? "Placering" : "Point"}
+                      {g.perTeam !== undefined && ` · ${perTeamShort(g)}`}
                     </span>
                   </span>
                 </label>
@@ -156,7 +157,10 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
                 >
                   <span className="num">{i + 1}</span>
                   <span className="game-emoji">{g.emoji}</span>
-                  <span className="grow name">{g.name}</span>
+                  <span className="grow tile-text">
+                    <span className="name">{g.name}</span>
+                    <span className="sub">{perTeamShort(g)}</span>
+                  </span>
                   <span className="status" aria-hidden="true">
                     {status === "done" ? "✅" : status === "busy" ? "⏳" : "▶"}
                   </span>

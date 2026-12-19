@@ -1,5 +1,7 @@
 import {
   emptyResult,
+  FAIR_TEAMS,
+  perTeamText,
   places,
   starsForPlace,
   type Game,
@@ -50,6 +52,11 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
       </h2>
       {game.description && <p className="rules">{game.description}</p>}
       <Equipment game={game} compact />
+      {game.perTeam !== undefined && (
+        <p className="per-team">
+          <strong>👥 {perTeamText(game)}</strong> {FAIR_TEAMS}
+        </p>
+      )}
 
       {game.mode === "placering" ? (
         <>

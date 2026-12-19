@@ -75,6 +75,58 @@ describe("choosing games", () => {
     expect(screen.queryByRole("button", { name: /Udstyr til/ })).toBeNull();
   });
 
+  it("every game says how many from each team play, and teams should be equal", async () => {
+    const expected: Record<string, string> = {
+      "Kop-hænder": "2 pr. hold",
+      "Pust dem ned": "1 pr. hold",
+      "Bold fra kop til kop": "1 pr. hold",
+      "Sig ikke tallet samtidig": "Hele holdet",
+      "Flip-cup kryds og bolle": "1 pr. hold",
+      "Pust skumfidusen ned med sugerør": "1 pr. hold",
+      "Hungry Hungry Hippo": "2 pr. hold",
+      "Snup koppen": "1 pr. hold",
+    };
+    expect(Object.keys(expected).sort()).toEqual(
+      DEFAULT_GAMES.map((g) => g.name).sort(),
+    );
+    const user = start();
+    for (const [name, label] of Object.entries(expected)) {
+      const card = screen
+        .getByRole("checkbox", { name: new RegExp(name) })
+        .closest("li")!;
+      expect(card).toHaveTextContent(label);
+    }
+    await user.click(
+      screen.getByRole("button", { name: "Detaljer om Pust dem ned" }),
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("1 fra hvert hold ad gangen.");
+    expect(dialog).toHaveTextContent(/lige mange.*flere gange/);
+    await user.click(within(dialog).getByRole("button", { name: "Luk" }));
+
+    await setUpEvening(user);
+    expect(
+      screen.getByRole("button", { name: /^\d+.*Kop-hænder.*2 pr\. hold/ }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: /^\d+.*Sig ikke tallet/ }),
+    );
+    expect(
+      screen.getByText(/Hele holdet er med på én gang\./),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/lige mange.*flere gange/)).toBeInTheDocument();
+  });
+
+  it("the teams screen says the teams should be equally big", async () => {
+    const user = start();
+    await user.click(
+      screen.getByRole("button", { name: /Videre: opret hold/ }),
+    );
+    expect(screen.getByText(/lige mange.*flere gange/)).toBeInTheDocument();
+    await addTeams(user, ["Hold Rudolf", "Mormor"]);
+    expect(screen.getByText(/lige mange.*flere gange/)).toBeInTheDocument();
+  });
+
   it("shows each game's equipment right on its card", () => {
     start();
     for (const g of DEFAULT_GAMES) {

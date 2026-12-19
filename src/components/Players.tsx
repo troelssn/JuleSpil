@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PLAYER_EMOJIS } from "../defaults";
-import { newId, type Player } from "../model";
+import { FAIR_TEAMS, newId, type Player } from "../model";
 
 type Props = {
   players: Player[];
@@ -90,6 +90,7 @@ export function Players({ players, onChange, onNext }: Props) {
       {players.length === 1 && (
         <p className="hint center">Der skal være mindst 2 hold.</p>
       )}
+      <p className="hint small fair-teams">👥 {FAIR_TEAMS}</p>
     </section>
   );
 }

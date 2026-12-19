@@ -13,6 +13,8 @@ export type Game = {
   /** What you need to play, one item per entry (fx "6 plastikkopper"). */
   equipment?: string[];
   mode: ScoreMode;
+  /** How many from each team play at the same time; "alle" = the whole team. */
+  perTeam?: number | "alle";
   /** For point mode: true when the lowest score wins (fx færrest strafpoint). */
   lowWins?: boolean;
   selected: boolean;
@@ -116,6 +118,26 @@ export function standings(state: State): Standing[] {
   });
   return rows;
 }
+
+/** Short label for cards, fx "👥 1 pr. hold". */
+export function perTeamShort(game: Game) {
+  if (game.perTeam === undefined) return "";
+  return game.perTeam === "alle"
+    ? "👥 Hele holdet"
+    : `👥 ${game.perTeam} pr. hold`;
+}
+
+/** Who plays, as a sentence. */
+export function perTeamText(game: Game) {
+  if (game.perTeam === undefined) return "";
+  return game.perTeam === "alle"
+    ? "Hele holdet er med på én gang."
+    : `${game.perTeam} fra hvert hold ad gangen.`;
+}
+
+/** Teams of different sizes: the smaller team sends someone more than once. */
+export const FAIR_TEAMS =
+  "Holdene skal stille med lige mange. Har et hold færre, spiller nogen fra det hold flere gange.";
 
 /** One line explaining how the winner of a game is found. */
 export function winText(game: Game) {
