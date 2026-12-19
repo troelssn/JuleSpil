@@ -120,14 +120,82 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
   await g.check("reload");
 });
 
-test("game buttons are big enough to hit", async ({ page }) => {
+test("game buttons are big, and names fit beside ▶", async ({ page }) => {
+  const g = guard(page);
   await setUpEvening(page);
-  const tiles = page.getByRole("button", { name: /^\d+/ });
+  const tiles = page.locator(".game-tile");
   await expect(tiles).toHaveCount(9);
-  for (const box of await tiles.evaluateAll((els) =>
-    els.map((e) => e.getBoundingClientRect().height),
-  ))
-    expect(box).toBeGreaterThanOrEqual(64);
+  const sizes = await tiles.evaluateAll((els) =>
+    els.map((e) => {
+      const name = e.querySelector(".name") as HTMLElement;
+      const status = e.querySelector(".status")!.getBoundingClientRect();
+      const info = e
+        .parentElement!.querySelector(".icon-btn")!
+        .getBoundingClientRect();
+      return {
+        text: name.textContent,
+        height: e.getBoundingClientRect().height,
+        nameOverflows: name.scrollWidth > name.clientWidth + 1,
+        nameRight: name.getBoundingClientRect().right,
+        statusLeft: status.left,
+        statusRight: status.right,
+        infoLeft: info.left,
+        tileOverflows: e.scrollWidth > e.clientWidth + 1,
+        info: [info.width, info.height],
+      };
+    }),
+  );
+  for (const t of sizes) {
+    expect(t.height, t.text!).toBeGreaterThanOrEqual(72);
+    expect(t.nameOverflows, `${t.text} runs out of its box`).toBe(false);
+    expect(t.nameRight, `${t.text} runs over ▶`).toBeLessThanOrEqual(
+      t.statusLeft,
+    );
+    expect(t.tileOverflows, `${t.text} pushes its button wider`).toBe(false);
+    expect(t.statusRight, `${t.text} pushes ▶ under ℹ️`).toBeLessThanOrEqual(
+      t.infoLeft,
+    );
+    expect(t.info[0]).toBeGreaterThanOrEqual(44);
+    expect(t.info[1]).toBeGreaterThanOrEqual(44);
+  }
+  // "Kop-hænder" stays on one line.
+  const kop = page.locator(".game-tile .name", { hasText: "Kop-hænder" });
+  const lines = await kop.evaluate(
+    (e) =>
+      e.getBoundingClientRect().height /
+      parseFloat(getComputedStyle(e).lineHeight),
+  );
+  expect(lines).toBeLessThan(1.6);
+  await g.check("game list");
+});
+
+test.describe("with snow and animations, as most people see it", () => {
+  test.use({ reducedMotion: "no-preference" });
+  test("taps reach the buttons through the snow", async ({ page }) => {
+    const g = guard(page);
+    await expect(page.locator(".snow span").first()).toBeAttached();
+    const info = page.getByRole("button", { name: "Detaljer om Kop-hænder" });
+    const hit = await info.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(
+        r.x + r.width / 2,
+        r.y + r.height / 2,
+      );
+      return el === top || el.contains(top);
+    });
+    expect(hit).toBe(true);
+    await info.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await g.check("details with animation");
+    await page.getByRole("dialog").getByRole("button", { name: "Luk" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await setUpEvening(page);
+    await page.getByRole("button", { name: /^\d+.*Kop-hænder/ }).click();
+    await expect(
+      page.getByRole("button", { name: "Afslut spil" }),
+    ).toBeVisible();
+    await g.check("game screen with animation");
+  });
 });
 
 test("old or broken saved data never gives a blank page", async ({ page }) => {

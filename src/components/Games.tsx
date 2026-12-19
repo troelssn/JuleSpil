@@ -11,11 +11,20 @@ type Props = {
   onNeedPlayers: () => void;
 };
 
-/** The equipment a game needs, shown right on the game's card. */
-function Equipment({ game }: { game: Game }) {
+/**
+ * The equipment a game needs, shown right on the game's card: chips while choosing,
+ * one short line once the evening is running (so the list stays short on a phone).
+ */
+export function Equipment({
+  game,
+  compact = false,
+}: {
+  game: Game;
+  compact?: boolean;
+}) {
   if (!game.equipment?.length) return null;
   return (
-    <div className="equip-inline">
+    <div className={`equip-inline${compact ? " compact" : ""}`}>
       <span className="equip-label">🧰 Udstyr</span>
       <ul aria-label={`Udstyr til ${game.name}`}>
         {game.equipment.map((item, i) => (
@@ -130,7 +139,7 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
           Opret hold først →
         </button>
       )}
-      <ul className="list">
+      <ul className="list play-list">
         {selected.map((g, i) => {
           const r = state.results[g.id];
           const status = r?.finished
@@ -154,7 +163,7 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
                 </button>
                 {detailsButton(g)}
               </div>
-              <Equipment game={g} />
+              <Equipment game={g} compact />
             </li>
           );
         })}

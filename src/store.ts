@@ -55,20 +55,36 @@ export function parseState(raw: string | null): State {
   if (!isObj(s)) return initial();
   // The games come from the code and cannot be edited. Only which ones are chosen is
   // taken from the saved data, so removed or old custom games simply disappear.
-  const chosen = new Map<string, boolean>();
+  // The first saved entry for an id wins.
+  const saved = new Map<string, Record<string, unknown>>();
   if (Array.isArray(s.games))
     for (const g of s.games)
-      if (isObj(g) && typeof g.id === "string" && !chosen.has(g.id))
-        chosen.set(g.id, g.selected !== false);
+      if (isObj(g) && typeof g.id === "string" && !saved.has(g.id))
+        saved.set(g.id, g);
   const games = DEFAULT_GAMES.map((d) => ({
     ...d,
-    selected: chosen.get(d.id) ?? d.selected,
+    selected: saved.has(d.id)
+      ? saved.get(d.id)!.selected !== false
+      : d.selected,
   }));
+
+  // Results only count for today's games, scored by today's rule. Decided 2026-12-19:
+  // results for cut or self-made games, and for games whose scoring rule was edited in
+  // an earlier version, are dropped (they were test data from the first day).
+  const scoredAsToday = (id: string) => {
+    const d = DEFAULT_GAMES.find((x) => x.id === id);
+    if (!d) return false;
+    const g = saved.get(id);
+    if (!g) return true;
+    const mode = g.mode === undefined ? d.mode : g.mode;
+    const lowWins = g.lowWins === undefined ? !!d.lowWins : g.lowWins === true;
+    return mode === d.mode && lowWins === !!d.lowWins;
+  };
   const results: Record<string, GameResult> = {};
   if (isObj(s.results))
     for (const [k, v] of Object.entries(s.results)) {
       const r = cleanResult(v);
-      if (r) results[k] = r;
+      if (r && scoredAsToday(k)) results[k] = r;
     }
   return {
     players: Array.isArray(s.players)

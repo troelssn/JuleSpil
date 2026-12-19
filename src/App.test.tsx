@@ -165,7 +165,11 @@ describe("teams and playing", () => {
 
     // Point game: Hold Rudolf 2, Mormor 0.
     await user.click(screen.getByRole("button", { name: /^\d+.*Snup koppen/ }));
-    expect(screen.getByRole("heading", { name: /Udstyr/ })).toBeTruthy();
+    expect(
+      within(
+        screen.getByRole("list", { name: "Udstyr til Snup koppen" }),
+      ).getByText("1 plastikkop pr. par"),
+    ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Plus for Hold Rudolf" }),
     );
@@ -198,7 +202,7 @@ describe("teams and playing", () => {
     const user = start({
       players: [],
       games: DEFAULT_GAMES,
-      results: { x: {} },
+      results: { "kop-haender": { order: [], points: {}, finished: false } },
     });
     expect(heading()).toHaveTextContent("Aftenens spil");
     await user.click(screen.getByRole("button", { name: /Opret hold først/ }));
@@ -371,6 +375,9 @@ describe("saved data from older or broken versions", () => {
       await user.click(screen.getByRole("button", { name: /Stilling/ }));
       expect(heading()).toHaveTextContent("Stillingen");
       expect(screen.queryByRole("alert")).toBeNull();
+      // Results for cut or unknown games never count in the standings.
+      expect(document.body.textContent).not.toMatch(/[1-9]\d* ⭐/);
+      expect(screen.queryByText(/^[1-9]\d* af \d+ spil er spillet/)).toBeNull();
     },
   );
 });

@@ -6,7 +6,7 @@ import {
   type GameResult,
   type Player,
 } from "../model";
-import { EquipmentList } from "./GameDetails";
+import { Equipment } from "./Games";
 
 type Props = {
   game: Game;
@@ -41,7 +41,7 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
   };
 
   return (
-    <section className="panel">
+    <section className="panel game-view">
       <button className="btn btn-link back" onClick={onBack}>
         ← Alle spil
       </button>
@@ -49,12 +49,7 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
         <span className="game-emoji big">{game.emoji}</span> {game.name}
       </h2>
       {game.description && <p className="rules">{game.description}</p>}
-      {game.equipment && game.equipment.length > 0 && (
-        <div className="equip-box">
-          <h3>🧰 Udstyr</h3>
-          <EquipmentList items={game.equipment} />
-        </div>
-      )}
+      <Equipment game={game} compact />
 
       {game.mode === "placering" ? (
         <>

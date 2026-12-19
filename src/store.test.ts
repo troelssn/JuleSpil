@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GAMES } from "./defaults";
+import { standings } from "./model";
 import { parseState } from "./store";
 
 /** What the very first version (2026-12-19, PR #1) saved: 9 other games, no equipment. */
@@ -54,8 +55,8 @@ describe("parseState", () => {
   it("keeps teams, results and choices saved by the first version", () => {
     const s = parseState(FIRST_VERSION);
     expect(s.players.map((p) => p.name)).toEqual(["Mor", "Far"]);
-    expect(s.results.pebernodder.points).toEqual({ a: 3 });
-    // Its games no longer exist: the list is always today's games.
+    // Its games no longer exist: the list is always today's games, and their results are dropped.
+    expect(s.results).toEqual({});
     expect(s.games.map((g) => g.id)).toEqual(DEFAULT_GAMES.map((g) => g.id));
   });
 
@@ -118,21 +119,85 @@ describe("parseState", () => {
     const raw = JSON.stringify({
       players: [{ id: "a" }, { id: "" }, null, { id: "a", name: "dup" }],
       results: {
-        g1: {
+        "kop-haender": {
           order: ["a", 5],
           points: { a: "3", b: 2, c: null },
           finished: "yes",
         },
-        g2: "garbage",
+        "pust-dem-ned": "garbage",
       },
     });
     const s = parseState(raw);
     expect(s.players).toEqual([{ id: "a", name: "Hold", emoji: "🎅" }]);
-    expect(s.results.g1).toEqual({
+    expect(s.results["kop-haender"]).toEqual({
       order: ["a"],
       points: { b: 2 },
       finished: false,
     });
-    expect(s.results.g2).toBeUndefined();
+    expect(s.results["pust-dem-ned"]).toBeUndefined();
+  });
+
+  const AB = [
+    { id: "a", name: "A", emoji: "🎅" },
+    { id: "b", name: "B", emoji: "🤶" },
+  ];
+  const done = (points: Record<string, number>, order: string[] = []) => ({
+    order,
+    points,
+    finished: true,
+  });
+
+  it("drops results for cut and self-made games, so they never count in the standings", () => {
+    const s = parseState(
+      JSON.stringify({
+        players: AB,
+        games: [{ id: "egen", name: "Egen", mode: "point", custom: true }],
+        results: {
+          "pust-lysene-ud": done({ a: 9, b: 1 }),
+          minefelt: done({}, ["a", "b"]),
+          egen: done({ a: 5, b: 1 }),
+        },
+      }),
+    );
+    expect(s.results).toEqual({});
+    for (const row of standings(s)) {
+      expect(row.total).toBe(0);
+      expect(row.wins).toBe(0);
+    }
+  });
+
+  it("drops a result whose game had its scoring rule edited in an earlier version", () => {
+    const s = parseState(
+      JSON.stringify({
+        players: AB,
+        games: [
+          { id: "sig-ikke-tallet", mode: "point", lowWins: true }, // was edited
+          { id: "kop-haender", mode: "point" }, // same rule as today
+          { id: "snup-koppen" }, // no rule saved
+        ],
+        results: {
+          "sig-ikke-tallet": done({ a: 0, b: 3 }),
+          "kop-haender": done({ a: 2, b: 1 }),
+          "snup-koppen": done({ a: 1, b: 4 }),
+        },
+      }),
+    );
+    expect(Object.keys(s.results).sort()).toEqual([
+      "kop-haender",
+      "snup-koppen",
+    ]);
+  });
+
+  it("the first saved entry for a game wins when an id is saved twice", () => {
+    const id = DEFAULT_GAMES[0].id;
+    const s = parseState(
+      JSON.stringify({
+        games: [
+          { id, selected: false },
+          { id, selected: true },
+        ],
+      }),
+    );
+    expect(s.games[0].selected).toBe(false);
   });
 });
