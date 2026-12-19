@@ -134,7 +134,7 @@ describe("choosing games", () => {
 
   it("Pust dem ned: upside-down cups with a table tennis ball on top", () => {
     const g = DEFAULT_GAMES.find((x) => x.id === "pust-dem-ned")!;
-    expect(g.equipment).toContain("10 bordtennisbolde");
+    expect(g.equipment).toContain("5 bordtennisbolde pr. hold");
     expect(g.description).toMatch(/på hovedet.*bordtennisbold/);
     expect(JSON.stringify(g)).not.toMatch(/skumfidus/i);
   });

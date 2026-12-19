@@ -37,7 +37,11 @@ const EQUIPMENT: Record<string, string[]> = {
     "1 spand eller skål pr. hold",
     "Stopur (telefonen)",
   ],
-  "pust-dem-ned": ["10 plastikkopper", "10 bordtennisbolde", "Et langt bord"],
+  "pust-dem-ned": [
+    "5 plastikkopper pr. hold",
+    "5 bordtennisbolde pr. hold",
+    "Et langt bord",
+  ],
   "bold-kop-til-kop": [
     "6–8 plastikkopper pr. hold",
     "Vand",
@@ -82,7 +86,7 @@ export const DEFAULT_GAMES: Game[] = [
     "💨",
     "Pust dem ned",
     "placering",
-    "Kopperne står på hovedet i en række med en bordtennisbold oven på bunden af hver kop. Når du løfter en kop, skal bolden ramme en af de andre kopper. Først færdig med sin række vinder.",
+    "Kopperne står på hovedet på en række med en bordtennisbold oven på bunden af hver kop. Løft én kop ad gangen, så bolden falder – den skal ramme en af de andre kopper. Først færdig med sin række vinder.",
   ),
   g(
     "bold-kop-til-kop",
@@ -110,7 +114,7 @@ export const DEFAULT_GAMES: Game[] = [
     "🍡",
     "Sug skumfidusen fra kop til kop",
     "placering",
-    "Hvert hold har en række kopper og én skumfidus i den første kop. Sug gennem sugerøret, så skumfidusen sidder fast, og flyt den fra kop til kop uden at bruge hænderne. Først til den sidste kop vinder.",
+    "Hvert hold har en række kopper og én skumfidus i den første kop. Sug gennem sugerøret, så skumfidusen sidder fast, og flyt den fra kop til kop uden at bruge hænderne. Først med skumfidusen i den sidste kop vinder.",
   ),
   g(
     "hungry-hippo",
