@@ -105,7 +105,18 @@ export function Games({
         <div className="row choose-top">
           <button
             className="btn btn-ghost small"
-            onClick={() => onSetAll(!allChosen)}
+            onClick={() => {
+              // Mid-evening, ask before taking every game off (results are kept).
+              if (
+                allChosen &&
+                Object.keys(state.results).length > 0 &&
+                !window.confirm(
+                  "Fjern alle spil fra aftenen? Resultaterne gemmes og kommer igen, når spillene vælges igen.",
+                )
+              )
+                return;
+              onSetAll(!allChosen);
+            }}
           >
             {allChosen ? "Vælg ingen" : "Vælg alle"}
           </button>

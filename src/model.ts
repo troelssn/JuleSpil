@@ -91,6 +91,9 @@ export function standings(state: State): Standing[] {
     place: 0,
   }));
   for (const game of state.games) {
+    // Only games chosen for the evening count, like the table in Stilling. An unticked
+    // game keeps its result and counts again when it is ticked again.
+    if (!game.selected) continue;
     const result = state.results[game.id];
     if (!result?.finished) continue;
     const pl = places(game, result, state.players);

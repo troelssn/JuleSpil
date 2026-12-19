@@ -53,6 +53,20 @@ describe("places", () => {
 });
 
 describe("standings", () => {
+  it("leaves out unticked games, and counts them again when ticked", () => {
+    const results = {
+      race: { order: ["a", "b", "c"], points: {}, finished: true },
+    };
+    const off = standings({
+      players,
+      games: [{ ...race, selected: false }, quiz],
+      results,
+    });
+    expect(off.every((r) => r.total === 0 && r.wins === 0)).toBe(true);
+    const on = standings({ players, games: [race, quiz], results });
+    expect(on[0].total).toBe(3);
+  });
+
   it("only counts finished games and sums stars", () => {
     const state: State = {
       players,

@@ -778,3 +778,6 @@ body.no-scroll {
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
+.choose-top .btn {
+  min-height: 44px;
+}

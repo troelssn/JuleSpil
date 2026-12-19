@@ -168,6 +168,43 @@ describe("choosing games", () => {
     ).toBeInTheDocument();
   });
 
+  it("Vælg alle ticks every game again after some were unticked", async () => {
+    const user = start();
+    const boxes = () => screen.getAllByRole("checkbox") as HTMLInputElement[];
+    await user.click(boxes()[0]);
+    await user.click(boxes()[2]);
+    await user.click(screen.getByRole("button", { name: "Vælg alle" }));
+    expect(boxes().every((b) => b.checked)).toBe(true);
+  });
+
+  it("asks before Vælg ingen once results exist, and keeps the games on a no", async () => {
+    const user = start();
+    await setUpEvening(user);
+    await user.click(screen.getByRole("button", { name: /^\d+.*Snup koppen/ }));
+    await user.click(screen.getByRole("button", { name: "Plus for Mormor" }));
+    await user.click(screen.getByRole("button", { name: /Alle spil/ }));
+    await user.click(screen.getByRole("button", { name: "Vælg spil" }));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await user.click(screen.getByRole("button", { name: "Vælg ingen" }));
+    expect(confirm).toHaveBeenCalledOnce();
+    const boxes = () => screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes().every((b) => b.checked)).toBe(true);
+    confirm.mockReturnValue(true);
+    await user.click(screen.getByRole("button", { name: "Vælg ingen" }));
+    expect(boxes().every((b) => !b.checked)).toBe(true);
+    confirm.mockRestore();
+  });
+
+  it("with teams, the top button says Klar! and goes back to the game list", async () => {
+    const user = start();
+    await setUpEvening(user);
+    await user.click(screen.getByRole("button", { name: "Vælg spil" }));
+    const klar = screen.getAllByRole("button", { name: /Klar! \(8 spil\)/ });
+    expect(klar).toHaveLength(2);
+    await user.click(klar[0]);
+    expect(heading()).toHaveTextContent("Aftenens spil");
+  });
+
   it("Videre: opret hold is at the top of the list as well as the bottom", async () => {
     const user = start();
     const buttons = screen.getAllByRole("button", {
