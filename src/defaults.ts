@@ -35,10 +35,6 @@ const EQUIPMENT: Record<string, string[]> = {
     "1 bordtennisbold pr. hold",
     "Køkkenrulle til spild",
   ],
-  "roer-ikke-farven": [
-    "Farvede papirark (mindst 4 farver)",
-    "En leder, der råber farverne",
-  ],
   "sig-ikke-tallet": ["Intet udstyr – kun stemmer"],
   "flip-cup-kryds-bolle": [
     "Malertape til kryds-og-bolle-gitteret",
@@ -85,13 +81,6 @@ export const DEFAULT_GAMES: Game[] = [
     "Bold fra kop til kop",
     "placering",
     "En række kopper med vand. Pust en bordtennisbold fra kop til kop hen ad rækken. Hurtigst ned i sidste kop vinder.",
-  ),
-  g(
-    "roer-ikke-farven",
-    "🎨",
-    "Rør ikke farven",
-    "placering",
-    "Farvede papirark på bordet. Lederen råber en farve, og alle skal hurtigt røre et ark i en ANDEN farve. Rører du den råbte farve eller er for langsom, er du ude. Tryk vinderen (den sidste tilbage) først.",
   ),
   g(
     "sig-ikke-tallet",
