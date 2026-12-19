@@ -52,7 +52,7 @@ export function Players({ players, onChange, onNext }: Props) {
 
       {players.length === 0 ? (
         <p className="hint">
-          Tilføj alle der er med. Tryk på nissehuen for at skifte figur.
+          Tilføj alle der er med, eller holdene hvis I spiller på hold (fx "Hold Rudolf"). Tryk på figuren for at skifte.
         </p>
       ) : (
         <ul className="list">
