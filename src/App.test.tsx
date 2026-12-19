@@ -125,6 +125,13 @@ describe("choosing games", () => {
     expect(screen.queryByText(/lige store hold/)).toBeNull();
   });
 
+  it("Kop-hænder is played with marshmallows, not cotton balls", () => {
+    const kop = DEFAULT_GAMES.find((g) => g.id === "kop-haender")!;
+    expect(kop.equipment).toContain("En pose skumfiduser");
+    expect(kop.description).toMatch(/skumfiduser/);
+    expect(JSON.stringify(kop)).not.toMatch(/vatkugle/i);
+  });
+
   it("the teams screen says the teams should be equally big", async () => {
     const user = start();
     await user.click(

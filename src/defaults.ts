@@ -33,7 +33,7 @@ const PER_TEAM: Record<string, number | "alle"> = {
 const EQUIPMENT: Record<string, string[]> = {
   "kop-haender": [
     "4 plastikkopper pr. hold (én til hver hånd)",
-    "En pose vatkugler",
+    "En pose skumfiduser",
     "1 spand eller skål pr. hold",
     "Stopur (telefonen)",
   ],
@@ -79,7 +79,7 @@ export const DEFAULT_GAMES: Game[] = [
     "🥤",
     "Kop-hænder",
     "point",
-    "Hold à to. Begge har en plastikkop på hver hånd og må kun samle vatkugler op med kopperne. Løb dem over i holdets spand, og skift så med din makker. Flest vatkugler i spanden, når tiden er gået, vinder.",
+    "Hold à to. Begge har en plastikkop på hver hånd og må kun samle skumfiduser op med kopperne. Løb dem over i holdets spand, og skift så med din makker. Flest skumfiduser i spanden, når tiden er gået, vinder.",
   ),
   g(
     "pust-dem-ned",
