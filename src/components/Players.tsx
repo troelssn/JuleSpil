@@ -53,7 +53,8 @@ export function Players({ players, onChange, onNext }: Props) {
 
       {players.length === 0 ? (
         <p className="hint">
-          Opret holdene, fx "Hold Rudolf" eller bare "Mormor". Et hold kan godt være én person. Tryk på figuren for at skifte.
+          Opret holdene, fx "Hold Rudolf" eller bare "Mormor". Et hold kan godt
+          være én person. Tryk på figuren for at skifte.
         </p>
       ) : (
         <ul className="list">

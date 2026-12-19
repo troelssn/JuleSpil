@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Games } from "./components/Games";
 import { GameView } from "./components/GameView";
 import { Players } from "./components/Players";
@@ -18,7 +19,11 @@ export default function App() {
     : undefined;
 
   // Every new screen starts at the top. On a long list (iPad) it otherwise opens mid-page.
-  useEffect(() => window.scrollTo(0, 0), [tab, openGame]);
+  // Block body on purpose: new browsers return a Promise from scrollTo, and React
+  // would try to call a returned value as a cleanup function (blank page, PR #4).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, openGame]);
 
   const go = (t: Tab) => {
     setOpenGame(null);
@@ -37,40 +42,45 @@ export default function App() {
       </header>
 
       <main>
-        {game ? (
-          <GameView
-            game={game}
-            players={state.players}
-            result={state.results[game.id]}
-            onResult={(r) =>
-              setState((s) => ({
-                ...s,
-                results: { ...s.results, [game.id]: r },
-              }))
-            }
-            onBack={() => setOpenGame(null)}
-          />
-        ) : tab === "hold" ? (
-          <Players
-            players={state.players}
-            onChange={(players) => setState((s) => ({ ...s, players }))}
-            onNext={() => go("spil")}
-          />
-        ) : tab === "spil" ? (
-          <Games
-            state={state}
-            onGames={(games) => setState((s) => ({ ...s, games }))}
-            onOpen={(id) =>
-              state.players.length < 2 ? go("hold") : setOpenGame(id)
-            }
-            onNeedPlayers={() => go("hold")}
-          />
-        ) : (
-          <Scoreboard
-            state={state}
-            onReset={() => setState((s) => ({ ...s, results: {} }))}
-          />
-        )}
+        <ErrorBoundary
+          key={`${tab}:${openGame ?? ""}`}
+          onRecover={() => go("spil")}
+        >
+          {game ? (
+            <GameView
+              game={game}
+              players={state.players}
+              result={state.results[game.id]}
+              onResult={(r) =>
+                setState((s) => ({
+                  ...s,
+                  results: { ...s.results, [game.id]: r },
+                }))
+              }
+              onBack={() => setOpenGame(null)}
+            />
+          ) : tab === "hold" ? (
+            <Players
+              players={state.players}
+              onChange={(players) => setState((s) => ({ ...s, players }))}
+              onNext={() => go("spil")}
+            />
+          ) : tab === "spil" ? (
+            <Games
+              state={state}
+              onGames={(games) => setState((s) => ({ ...s, games }))}
+              onOpen={(id) =>
+                state.players.length < 2 ? go("hold") : setOpenGame(id)
+              }
+              onNeedPlayers={() => go("hold")}
+            />
+          ) : (
+            <Scoreboard
+              state={state}
+              onReset={() => setState((s) => ({ ...s, results: {} }))}
+            />
+          )}
+        </ErrorBoundary>
       </main>
 
       <nav className="tabs">
