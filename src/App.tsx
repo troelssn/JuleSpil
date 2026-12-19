@@ -68,7 +68,14 @@ export default function App() {
           ) : tab === "spil" ? (
             <Games
               state={state}
-              onGames={(games) => setState((s) => ({ ...s, games }))}
+              onToggle={(id) =>
+                setState((s) => ({
+                  ...s,
+                  games: s.games.map((g) =>
+                    g.id === id ? { ...g, selected: !g.selected } : g,
+                  ),
+                }))
+              }
               onOpen={(id) =>
                 state.players.length < 2 ? go("hold") : setOpenGame(id)
               }

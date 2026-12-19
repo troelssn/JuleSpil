@@ -51,56 +51,64 @@ describe("parseState", () => {
     expect(s.players).toEqual([]);
   });
 
-  it("keeps data saved by the first version", () => {
+  it("keeps teams, results and choices saved by the first version", () => {
     const s = parseState(FIRST_VERSION);
     expect(s.players.map((p) => p.name)).toEqual(["Mor", "Far"]);
-    expect(s.games.map((g) => g.id)).toEqual(["pebernodder", "kiks-panden"]);
-    expect(s.games[1].selected).toBe(false);
     expect(s.results.pebernodder.points).toEqual({ a: 3 });
+    // Its games no longer exist: the list is always today's games.
+    expect(s.games.map((g) => g.id)).toEqual(DEFAULT_GAMES.map((g) => g.id));
   });
 
-  it("gives saved default games their equipment from the defaults", () => {
-    const old = DEFAULT_GAMES[0];
-    const raw = JSON.stringify({
-      games: [{ ...old, equipment: undefined }],
-    });
-    expect(parseState(raw).games[0].equipment).toEqual(old.equipment);
-  });
-
-  it("keeps equipment the user typed", () => {
-    const raw = JSON.stringify({
-      games: [{ ...DEFAULT_GAMES[0], equipment: ["Egen ting"] }],
-    });
-    expect(parseState(raw).games[0].equipment).toEqual(["Egen ting"]);
-  });
-
-  it("repairs games with missing or wrong fields", () => {
+  it("always uses the games from the code (no edited, removed or custom games)", () => {
     const raw = JSON.stringify({
       games: [
-        { id: "x" }, // only an id
         {
-          id: "y",
-          name: 7,
-          description: null,
-          mode: "weird",
-          equipment: [1, "ok"],
+          ...DEFAULT_GAMES[0],
+          name: "Edited name",
+          equipment: ["Typed"],
+          description: "x",
         },
-        { name: "no id" }, // dropped
-        "garbage", // dropped
-        { id: "x", name: "duplicate" }, // dropped
+        { id: "minefelt", name: "Minefelt", selected: true }, // cut on 2026-12-19
+        { id: "custom1", name: "Nissehop", selected: true, custom: true },
       ],
     });
     const games = parseState(raw).games;
-    expect(games.map((g) => g.id)).toEqual(["x", "y"]);
-    for (const g of games) {
-      expect(typeof g.name).toBe("string");
-      expect(typeof g.description).toBe("string");
-      expect(["placering", "point"]).toContain(g.mode);
-    }
-    expect(games[1].equipment).toEqual(["ok"]);
+    expect(games).toHaveLength(DEFAULT_GAMES.length);
+    expect(games[0].name).toBe(DEFAULT_GAMES[0].name);
+    expect(games[0].equipment).toEqual(DEFAULT_GAMES[0].equipment);
+    expect(games.map((g) => g.id)).not.toContain("minefelt");
+    expect(games.map((g) => g.id)).not.toContain("custom1");
   });
 
-  it("falls back to the default games when the saved list is empty", () => {
+  it("keeps which games were chosen", () => {
+    const raw = JSON.stringify({
+      games: [
+        { id: DEFAULT_GAMES[0].id, selected: false },
+        { id: DEFAULT_GAMES[1].id, selected: true },
+      ],
+    });
+    const games = parseState(raw).games;
+    expect(games[0].selected).toBe(false);
+    expect(games[1].selected).toBe(true);
+    expect(games[2].selected).toBe(DEFAULT_GAMES[2].selected); // not saved: default
+  });
+
+  it("ignores garbage in the saved game list", () => {
+    const raw = JSON.stringify({
+      games: [
+        "garbage",
+        null,
+        7,
+        { name: "no id" },
+        { id: DEFAULT_GAMES[0].id, selected: false },
+      ],
+    });
+    const games = parseState(raw).games;
+    expect(games).toHaveLength(DEFAULT_GAMES.length);
+    expect(games[0].selected).toBe(false);
+  });
+
+  it("uses all games, chosen as default, when the saved list is empty", () => {
     expect(parseState(JSON.stringify({ games: [] })).games).toEqual(
       DEFAULT_GAMES,
     );

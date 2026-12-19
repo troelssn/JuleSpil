@@ -354,17 +354,7 @@ input[type="checkbox"] {
 .game-tile .num {
   font-weight: 900;
   color: var(--red);
-  width: 1.5ch;
-}
-.game-tile.done {
-  background: #f1fbf4;
-  border-color: #9fd3b0;
-}
-.game-tile.busy {
-  border-color: var(--gold);
-}
-.game-tile .status {
-  font-size: 1.3rem;
+  min-width: 1.5ch;
 }
 .game-title {
   display: flex;
@@ -398,23 +388,6 @@ input[type="checkbox"] {
   border-radius: 12px;
   padding: 12px 14px;
   text-align: center;
-}
-.emoji-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.emoji-pick button {
-  font-size: 1.5rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 2px solid #eee2d2;
-  background: #fff;
-}
-.emoji-pick button.on {
-  border-color: var(--red);
-  background: #ffeef0;
 }
 .seg {
   display: flex;
@@ -651,29 +624,12 @@ body.no-scroll {
   position: absolute;
   left: 10px;
 }
-.kit-game h3 {
-  color: var(--red-dark);
-}
-.kit-btn {
-  margin-bottom: 12px;
-  min-height: 44px;
-}
 .equip-box {
   margin: 0 0 14px;
   background: #f1fbf4;
   border: 2px solid #9fd3b0;
   border-radius: 12px;
   padding: 8px 12px;
-}
-.equip-box summary {
-  font-weight: 800;
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.equip-box .equipment {
-  margin-top: 8px;
 }
 .tile-row {
   gap: 8px;
@@ -687,4 +643,80 @@ body.no-scroll {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Equipment on each game's card */
+.equip-inline {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e3d3bd;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+}
+.equip-label {
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--green-700);
+  white-space: nowrap;
+}
+.equip-inline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.equip-inline li {
+  background: #fdf3e3;
+  border: 1px solid #f1d9b5;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.equip-box h3 {
+  margin-top: 4px;
+}
+
+/* Bigger game buttons in "Aftenens spil" */
+.game-card {
+  padding: 8px 10px 12px;
+}
+.game-card.done {
+  background: #f1fbf4;
+  border-color: #9fd3b0;
+}
+.game-card.busy {
+  border-color: var(--gold);
+}
+.game-tile {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  min-height: 72px;
+  padding: 8px 6px;
+  gap: 12px;
+}
+.game-tile:active {
+  background: #f5ebdd;
+}
+.game-tile .game-emoji {
+  font-size: 2.3rem;
+}
+.game-tile .name {
+  font-size: 1.3rem;
+}
+.game-tile .num {
+  font-size: 1.2rem;
+}
+.game-tile .status {
+  font-size: 1.6rem;
 }

@@ -16,7 +16,6 @@ export type Game = {
   /** For point mode: true when the lowest score wins (fx færrest strafpoint). */
   lowWins?: boolean;
   selected: boolean;
-  custom?: boolean;
 };
 
 export type GameResult = {

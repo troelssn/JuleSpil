@@ -50,10 +50,10 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
       </h2>
       {game.description && <p className="rules">{game.description}</p>}
       {game.equipment && game.equipment.length > 0 && (
-        <details className="equip-box">
-          <summary>🧰 Udstyr ({game.equipment.length})</summary>
+        <div className="equip-box">
+          <h3>🧰 Udstyr</h3>
           <EquipmentList items={game.equipment} />
-        </details>
+        </div>
       )}
 
       {game.mode === "placering" ? (

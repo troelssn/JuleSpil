@@ -29,34 +29,15 @@ const EQUIPMENT: Record<string, string[]> = {
     "10 skumfiduser eller bordtennisbolde",
     "Et langt bord",
   ],
-  minefelt: [
-    "15–20 plastikkopper",
-    "1 bind for øjnene pr. hold",
-    "Stopur (telefonen)",
-  ],
   "bold-kop-til-kop": [
     "6–8 plastikkopper pr. hold",
     "Vand",
     "1 bordtennisbold pr. hold",
     "Køkkenrulle til spild",
   ],
-  ballonspillet: [
-    "1 ballon pr. hold (+ ekstra)",
-    "5–6 plastikkopper pr. hold",
-    "Et bord",
-  ],
   "roer-ikke-farven": [
     "Farvede papirark (mindst 4 farver)",
     "En leder, der råber farverne",
-  ],
-  "stabl-i-blinde": [
-    "6–10 plastikkopper pr. hold",
-    "1 bind for øjnene pr. hold",
-  ],
-  "pust-lysene-ud": [
-    "10–20 fyrfadslys",
-    "Lighter eller tændstikker",
-    "Et brandsikkert underlag",
   ],
   "sig-ikke-tallet": ["Intet udstyr – kun stemmer"],
   "flip-cup-kryds-bolle": [
@@ -64,13 +45,6 @@ const EQUIPMENT: Record<string, string[]> = {
     "5 plastikkopper i hver af to farver",
     "Et bord",
   ],
-  "ballon-airhockey": [
-    "2 brædder eller bøger som bander",
-    "1 plastikkop som puck",
-    "Balloner (gerne mange)",
-    "Et bord",
-  ],
-  "rul-serpentinen": ["1 rulle crepepapir eller serpentine pr. hold"],
   "skumfidus-sugeroer": [
     "10 plastikkopper",
     "10 skumfiduser",
@@ -86,8 +60,9 @@ const EQUIPMENT: Record<string, string[]> = {
 };
 
 /**
- * Starting list: the 15 games from the user's Facebook list "Julelege".
- * Users can add, edit and remove games in the app.
+ * Starting list: the games from the user's Facebook list "Julelege", minus those
+ * that need blindfolds, balloons, candles, boards or streamers (cut 2026-12-19).
+ * The games are fixed: the app only lets you choose which ones to play.
  */
 export const DEFAULT_GAMES: Game[] = [
   g(
@@ -105,13 +80,6 @@ export const DEFAULT_GAMES: Game[] = [
     "En række kopper på hver side af bordet med en skumfidus eller bordtennisbold ovenpå hver. Pust tingene ned én kop ad gangen. Først færdig vinder.",
   ),
   g(
-    "minefelt",
-    "🙈",
-    "Minefelt med bind for øjnene",
-    "placering",
-    "Kopper spredt ud på gulvet. Én har bind for øjnene, og makkeren guider kun med stemmen. Vælt ingen kopper! Hurtigste hold igennem vinder.",
-  ),
-  g(
     "bold-kop-til-kop",
     "🏓",
     "Bold fra kop til kop",
@@ -119,32 +87,11 @@ export const DEFAULT_GAMES: Game[] = [
     "En række kopper med vand. Pust en bordtennisbold fra kop til kop hen ad rækken. Hurtigst ned i sidste kop vinder.",
   ),
   g(
-    "ballonspillet",
-    "🎈",
-    "Ballonspillet",
-    "placering",
-    "Pust en ballon op, og slip luften, så den skubber kopperne ned fra bordet. Først til at rydde sine kopper vinder.",
-  ),
-  g(
     "roer-ikke-farven",
     "🎨",
     "Rør ikke farven",
     "placering",
     "Farvede papirark på bordet. Lederen råber en farve, og alle skal hurtigt røre et ark i en ANDEN farve. Rører du den råbte farve eller er for langsom, er du ude. Tryk vinderen (den sidste tilbage) først.",
-  ),
-  g(
-    "stabl-i-blinde",
-    "🧱",
-    "Stabl kopper i blinde",
-    "placering",
-    "Hold. Én med bind for øjnene stabler holdets kopper, de andre må kun guide med ord. Først færdig med stablen vinder.",
-  ),
-  g(
-    "pust-lysene-ud",
-    "🕯️",
-    "Pust lysene ud",
-    "point",
-    'En lang række fyrfadslys. Pust så mange ud som muligt i ét pust, mens du siger "Glædelig jul". Et point pr. slukket lys.',
   ),
   g(
     "sig-ikke-tallet",
@@ -159,20 +106,6 @@ export const DEFAULT_GAMES: Game[] = [
     "Flip-cup kryds og bolle",
     "placering",
     "Kryds-og-bolle-gitter tapet på bordet, to hold med hver sin farve kopper. Vip en kop, så den lander med bunden opad, før du må sætte den på et felt. Først tre på stribe vinder.",
-  ),
-  g(
-    "ballon-airhockey",
-    "🏒",
-    "Ballon-airhockey",
-    "point",
-    'To brædder som bander på bordet. Skyd "pucken" (fx en kop) ved at slippe luften fra en ballon. Et point pr. mål.',
-  ),
-  g(
-    "rul-serpentinen",
-    "🎀",
-    "Rul serpentinen af",
-    "placering",
-    "Hver får en rulle crepepapir eller serpentine og skal rulle den helt af så hurtigt som muligt. Først færdig vinder.",
   ),
   g(
     "skumfidus-sugeroer",
@@ -210,26 +143,4 @@ export const PLAYER_EMOJIS = [
   "🎁",
   "❄️",
   "🔔",
-];
-export const GAME_EMOJIS = [
-  "🎄",
-  "🎁",
-  "⭐",
-  "🍪",
-  "❄️",
-  "🔔",
-  "🕯️",
-  "🦌",
-  "⛄",
-  "🎅",
-  "🎶",
-  "🏃",
-  "🥤",
-  "🎈",
-  "💨",
-  "🏓",
-  "🙈",
-  "🎨",
-  "🍡",
-  "🏆",
 ];

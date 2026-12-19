@@ -12,6 +12,9 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173/JuleSpil/",
     trace: "retain-on-failure",
+    // No snow or slide-in while testing: animations made 'wait until stable' time out on a
+    // loaded iPad run. The app already turns them off for users who ask for reduced motion.
+    reducedMotion: "reduce",
     screenshot: "only-on-failure",
   },
   projects: [

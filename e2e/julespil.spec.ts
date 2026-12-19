@@ -54,29 +54,32 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("every ✎ and ℹ️ button works without a blank page", async ({ page }) => {
-  test.setTimeout(150_000); // 15 games × (edit + details)
+test("every ℹ️ button works, and there is nothing to edit", async ({
+  page,
+}) => {
   const g = guard(page);
+  await expect(page.getByRole("button", { name: /^Ret / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Nyt spil/ })).toHaveCount(0);
   const names = await page
-    .getByRole("button", { name: /^Ret / })
+    .getByRole("button", { name: /^Detaljer om / })
     .evaluateAll((els) =>
-      els.map((e) => e.getAttribute("aria-label")!.replace(/^Ret /, "")),
+      els.map((e) =>
+        e.getAttribute("aria-label")!.replace(/^Detaljer om /, ""),
+      ),
     );
-  expect(names.length).toBeGreaterThanOrEqual(15);
+  expect(names).toHaveLength(9);
   for (const name of names) {
-    await page
-      .getByRole("button", { name: `Ret ${name}`, exact: true })
-      .click();
-    await expect(page.getByRole("heading", { name: "Ret spil" })).toBeVisible();
-    await g.check(`Ret ${name}`);
-    await page.getByRole("button", { name: "Annullér" }).click();
-
+    // Equipment is on the card itself.
+    await expect(
+      page.getByRole("list", { name: `Udstyr til ${name}` }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: `Detaljer om ${name}`, exact: true })
       .click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Udstyr");
+    await expect(dialog.getByRole("button", { name: /Ret/ })).toHaveCount(0);
     await g.check(`Detaljer om ${name}`);
     await dialog.getByRole("button", { name: "Luk" }).click();
     await expect(dialog).toBeHidden();
@@ -87,24 +90,17 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
   page,
 }) => {
   const g = guard(page);
-  await page.getByRole("button", { name: /Udstyr til de valgte spil/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("fyrfadslys");
-  await page.keyboard.press("Escape");
-
   await setUpEvening(page);
-  await page.getByRole("button", { name: /^\d+.*Rul serpentinen af/ }).click();
+  await page.getByRole("button", { name: /^\d+.*Pust dem ned/ }).click();
   await page.getByRole("button", { name: /Mormor/ }).click();
   await page.getByRole("button", { name: /Hold Rudolf/ }).click();
   await page.getByRole("button", { name: "Afslut spil" }).click();
   await expect(page.getByText(/Vinder: Mormor/)).toBeVisible();
   await page.getByRole("button", { name: /Alle spil/ }).click();
 
-  await page
-    .getByRole("button", { name: "Detaljer om Pust lysene ud" })
-    .click();
-  await page.getByRole("button", { name: /Spil Pust lysene ud/ }).click();
-  await page.getByText(/Udstyr \(/).click(); // open the equipment box
-  await expect(page.getByText("Lighter eller tændstikker")).toBeVisible();
+  await page.getByRole("button", { name: "Detaljer om Snup koppen" }).click();
+  await page.getByRole("button", { name: /Spil Snup koppen/ }).click();
+  await expect(page.getByText("1 plastikkop pr. par")).toBeVisible(); // equipment shown, no folding
   await page.getByRole("button", { name: "Plus for Hold Rudolf" }).click();
   await page.getByRole("button", { name: "Afslut spil" }).click();
 
@@ -112,7 +108,7 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
     .getByRole("navigation")
     .getByRole("button", { name: /Stilling/ })
     .click();
-  await expect(page.getByText("2 af 15 spil er spillet.")).toBeVisible();
+  await expect(page.getByText("2 af 9 spil er spillet.")).toBeVisible();
   await g.check("standings");
 
   await page.reload();
@@ -120,27 +116,18 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
     .getByRole("navigation")
     .getByRole("button", { name: /Stilling/ })
     .click();
-  await expect(page.getByText("2 af 15 spil er spillet.")).toBeVisible();
+  await expect(page.getByText("2 af 9 spil er spillet.")).toBeVisible();
   await g.check("reload");
 });
 
-test("edit a game and see the change everywhere", async ({ page }) => {
-  const g = guard(page);
-  await page
-    .getByRole("button", { name: "Ret Kop-hænder", exact: true })
-    .click();
-  await page.getByLabel(/Udstyr/).fill("Spand\nVatkugler");
-  await page.getByLabel("Navn").fill("Kop-hænder 2");
-  await page.getByRole("button", { name: "Gem" }).click();
-  await expect(
-    page.locator("li", { hasText: "Kop-hænder 2" }).getByText(/🧰 2 ting/),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Detaljer om Kop-hænder 2" }).click();
-  await expect(page.getByRole("dialog").getByRole("listitem")).toHaveText([
-    "Spand",
-    "Vatkugler",
-  ]);
-  await g.check("edit");
+test("game buttons are big enough to hit", async ({ page }) => {
+  await setUpEvening(page);
+  const tiles = page.getByRole("button", { name: /^\d+/ });
+  await expect(tiles).toHaveCount(9);
+  for (const box of await tiles.evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect().height),
+  ))
+    expect(box).toBeGreaterThanOrEqual(64);
 });
 
 test("old or broken saved data never gives a blank page", async ({ page }) => {
@@ -152,28 +139,32 @@ test("old or broken saved data never gives a blank page", async ({ page }) => {
       players: [{ id: "a" }],
       results: { q: "x" },
     }),
+    // A phone that had the old 15 games, incl. one that was cut, mid-evening.
     JSON.stringify({
-      players: [{ id: "a", name: "Mor", emoji: "🎅" }],
-      games: [
-        {
-          id: "pebernodder",
-          name: "Pebernødde-sug",
-          emoji: "🍪",
-          description: "",
-          mode: "point",
-          selected: true,
-        },
+      players: [
+        { id: "a", name: "Mor", emoji: "🎅" },
+        { id: "b", name: "Far", emoji: "🤶" },
       ],
-      results: {},
+      games: [
+        { id: "minefelt", name: "Minefelt", selected: true },
+        { id: "kop-haender", name: "Kop-hænder", selected: false },
+      ],
+      results: { minefelt: { order: ["a", "b"], points: {}, finished: true } },
     }),
   ]) {
     await page.evaluate((s) => localStorage.setItem("julespil-v1", s), saved);
     await page.reload();
     if (await page.getByRole("button", { name: "Vælg spil" }).isVisible())
       await page.getByRole("button", { name: "Vælg spil" }).click();
-    await page.getByRole("button", { name: /^Ret / }).first().click();
-    await expect(page.getByRole("heading", { name: "Ret spil" })).toBeVisible();
-    await g.check(`edit with saved ${saved.slice(0, 30)}`);
+    await expect(page.getByRole("checkbox")).toHaveCount(9);
+    await expect(page.getByText("Minefelt")).toHaveCount(0);
+    await page
+      .getByRole("button", { name: /^Detaljer om / })
+      .first()
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await g.check(`details with saved ${saved.slice(0, 30)}`);
+    await page.keyboard.press("Escape");
   }
 });
 
@@ -224,18 +215,14 @@ test("no screen is wider than the device (buttons stay reachable)", async ({
   page,
 }) => {
   const g = guard(page);
-  await g.check("step 1: choose games"); // long equipment text used to push ℹ️/✎ off-screen
+  await g.check("step 1: choose games"); // long equipment text used to push ℹ️ off-screen
   await expect(
     page.getByRole("button", { name: "Detaljer om Kop-hænder" }),
   ).toBeInViewport();
-  await page.getByRole("button", { name: /Udstyr til de valgte spil/ }).click();
-  await g.check("equipment list");
-  await page.keyboard.press("Escape");
   await setUpEvening(page);
   await g.check("game list");
   await page.getByRole("button", { name: /^\d+.*Kop-hænder/ }).click();
-  await page.getByText(/Udstyr \(/).click();
-  await g.check("game screen with equipment open");
+  await g.check("game screen with equipment");
   await page
     .getByRole("navigation")
     .getByRole("button", { name: /Stilling/ })
