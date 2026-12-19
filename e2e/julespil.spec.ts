@@ -83,6 +83,8 @@ test("every ℹ️ button works, and there is nothing to edit", async ({
     await g.check(`Detaljer om ${name}`);
     await dialog.getByRole("button", { name: "Luk" }).click();
     await expect(dialog).toBeHidden();
+    // Wait until the page can scroll again before tapping the next ℹ️ (WebKit flake).
+    await expect(page.locator("body")).not.toHaveClass(/no-scroll/);
   }
 });
 

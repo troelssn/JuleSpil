@@ -188,6 +188,14 @@ describe("parseState", () => {
     ]);
   });
 
+  it("games saved before players-per-team still get it from the code", () => {
+    const games = parseState(
+      JSON.stringify({ games: [{ id: "hungry-hippo", selected: true }] }),
+    ).games;
+    expect(games.find((g) => g.id === "hungry-hippo")!.perTeam).toBe(2);
+    expect(games.find((g) => g.id === "sig-ikke-tallet")!.perTeam).toBe("alle");
+  });
+
   it("the first saved entry for a game wins when an id is saved twice", () => {
     const id = DEFAULT_GAMES[0].id;
     const s = parseState(

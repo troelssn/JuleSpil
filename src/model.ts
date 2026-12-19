@@ -123,7 +123,7 @@ export function standings(state: State): Standing[] {
 export function perTeamShort(game: Game) {
   if (game.perTeam === undefined) return "";
   return game.perTeam === "alle"
-    ? "👥 Hele holdet"
+    ? "👥 Alle på én gang"
     : `👥 ${game.perTeam} pr. hold`;
 }
 
@@ -131,13 +131,23 @@ export function perTeamShort(game: Game) {
 export function perTeamText(game: Game) {
   if (game.perTeam === undefined) return "";
   return game.perTeam === "alle"
-    ? "Hele holdet er med på én gang."
+    ? "Alle hold er med på én gang."
     : `${game.perTeam} fra hvert hold ad gangen.`;
 }
 
 /** Teams of different sizes: the smaller team sends someone more than once. */
 export const FAIR_TEAMS =
-  "Holdene skal stille med lige mange. Har et hold færre, spiller nogen fra det hold flere gange.";
+  "Bedst med lige store hold. Er et hold mindre, spiller nogen fra det hold flere gange.";
+
+/** Games played in pairs, when a team is a single person. */
+export const PAIR_HINT =
+  "Er I kun én på holdet, så lån en makker fra et andet hold.";
+
+/** The extra advice for a game: none when everybody plays at once. */
+export function teamHints(game: Game): string[] {
+  if (typeof game.perTeam !== "number") return [];
+  return game.perTeam >= 2 ? [FAIR_TEAMS, PAIR_HINT] : [FAIR_TEAMS];
+}
 
 /** One line explaining how the winner of a game is found. */
 export function winText(game: Game) {

@@ -1,6 +1,6 @@
 import {
   emptyResult,
-  FAIR_TEAMS,
+  PAIR_HINT,
   perTeamText,
   places,
   starsForPlace,
@@ -54,7 +54,11 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
       <Equipment game={game} compact />
       {game.perTeam !== undefined && (
         <p className="per-team">
-          <strong>👥 {perTeamText(game)}</strong> {FAIR_TEAMS}
+          {/* Only the short version here, so the team buttons stay on screen. */}
+          <strong>👥 {perTeamText(game)}</strong>
+          {typeof game.perTeam === "number" && game.perTeam >= 2 && (
+            <> {PAIR_HINT}</>
+          )}
         </p>
       )}
 
