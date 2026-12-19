@@ -17,13 +17,15 @@ Julespils-app til telefon, iPad og bærbar (Vite + React + TypeScript, ingen ser
 ## Tests
 
 - `src/model.test.ts`, `src/store.test.ts`: point og stilling, og reparation af gamle eller ødelagte gemte data.
-- `src/App.test.tsx`: hele appen i jsdom. Alle ✎- og ℹ️-knapper, editor, detaljer og en hel aften.
-- `src/code-rules.test.ts`: forbyder `useEffect(() => noget())`, fordi en returværdi bliver kaldt som cleanup.
-- `e2e/julespil.spec.ts`: Playwright mod production-buildet på bærbar (Chromium), iPhone og iPad (WebKit), også en test med tilfældige tryk.
+- `src/App.test.tsx`: hele appen i jsdom. Alle ✎- og ℹ️-knapper, editor, detaljer, en hel aften og blokeret lagring.
+- `src/App.crash.test.tsx`: sikkerhedsnettet er koblet på appen. Det fanger en skærm, der crasher, også når den crasher, mens man forlader den.
+- `src/code-rules.test.ts`: forbyder `useEffect(() => noget())` og `async` effects, også når de er delt over flere linjer.
+- `e2e/julespil.spec.ts`: Playwright mod production-buildet på bærbar (Chromium), iPhone og iPad (WebKit), også en test med tilfældige tryk. `guard()` fejler ved JS-fejl, console.error, en synlig fejlbesked (`role=alert`), en blank side og en side, der er bredere end skærmen.
 
 ## Faldgruber
 
 - **Blank side i ny Chrome (rettet i PR #4):** `window.scrollTo` returnerer et Promise i Chrome 161+. `useEffect(() => window.scrollTo(0, 0))` gav derfor React et Promise som cleanup, og siden crashede, når man forlod skærmen (fx ved tryk på ✎). Skriv altid effects med blok-krop `{ ... }`.
 - Fejlen viste sig kun i nye browsere. Test derfor altid i Playwrights aktuelle Chromium og WebKit, ikke kun i jsdom.
-- `ErrorBoundary` viser en besked med "Tilbage til spillene" i stedet for en blank side. Data bevares.
+- `ErrorBoundary` viser en besked med "Tilbage til spillene" i stedet for en blank side. Data bevares. Den må ikke have `key`, der skifter ved navigation: så fanger den ikke fejl i cleanup. Brug `resetKey`.
+- Lange tekster i lister: grid-kolonner skal være `minmax(0, 1fr)`, ellers skubber teksten knapperne ud af skærmen.
 - Teksterne siger "hold", aldrig "spillere". Et hold kan være én person. I koden hedder de stadig `players`, så gemte data passer.

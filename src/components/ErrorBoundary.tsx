@@ -1,7 +1,15 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
-type Props = { children: ReactNode; onRecover: () => void };
-type State = { error: Error | null };
+type Props = {
+  children: ReactNode;
+  onRecover: () => void;
+  /**
+   * Changing this (fx on navigation) clears a shown error. The boundary itself stays
+   * mounted, so it also catches errors thrown while the old screen is cleaned up.
+   */
+  resetKey?: string;
+};
+type State = { error: Error | null; resetKey?: string };
 
 /**
  * If a screen crashes, show a friendly message instead of a blank page.
@@ -12,6 +20,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
+  }
+
+  // A new resetKey (navigation) clears the error, without remounting the boundary.
+  static getDerivedStateFromProps(props: Props, state: State): State | null {
+    if (props.resetKey === state.resetKey) return null;
+    return { error: null, resetKey: props.resetKey };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {

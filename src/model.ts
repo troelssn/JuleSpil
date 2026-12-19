@@ -121,7 +121,7 @@ export function standings(state: State): Standing[] {
 /** One line explaining how the winner of a game is found. */
 export function winText(game: Game) {
   if (game.mode === "placering")
-    return "🏁 Placering: holdene får plads efter, hvem der bliver først færdig.";
+    return "🏁 Placering: giv holdene 1., 2., 3. plads osv. Reglerne ovenfor siger, hvem der vinder.";
   return game.lowWins
     ? "🔢 Point: tæl point for hvert hold. Færrest point vinder."
     : "🔢 Point: tæl point for hvert hold. Flest point vinder.";

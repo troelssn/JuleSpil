@@ -77,11 +77,14 @@ export function GameDetails({
   onClose,
   onEdit,
   onStart,
+  onNeedTeams,
 }: {
   game: Game;
   onClose: () => void;
   onEdit?: () => void;
   onStart?: () => void;
+  /** Shown instead of ▶ when the game is chosen but there are no teams yet. */
+  onNeedTeams?: () => void;
 }) {
   return (
     <Sheet
@@ -98,7 +101,7 @@ export function GameDetails({
       <p className="rules">
         {game.description || "Ingen regler skrevet endnu."}
       </p>
-      <h3>🏆 Sådan vinder man</h3>
+      <h3>🏆 Sådan gives point</h3>
       <p>{winText(game)}</p>
       <p className="hint small">
         I stillingen får 1. pladsen lige så mange ⭐ som der er hold, 2. pladsen
@@ -107,6 +110,11 @@ export function GameDetails({
       {onStart && (
         <button className="btn btn-red wide" onClick={onStart}>
           ▶ Spil {game.name}
+        </button>
+      )}
+      {onNeedTeams && (
+        <button className="btn btn-red wide" onClick={onNeedTeams}>
+          Opret hold først →
         </button>
       )}
       {onEdit && (

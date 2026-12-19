@@ -1,19 +1,39 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** Fail the test on any uncaught error and on a page that has gone blank. */
+/**
+ * Fail the test on: an uncaught error, an error the app's safety net caught (it logs with
+ * console.error and shows role=alert, so pageerror alone would miss it), a blank page,
+ * or a page wider than the screen (buttons pushed off-screen, sideways scrolling).
+ */
 function guard(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   page.on("dialog", (d) => d.accept());
   return {
     errors,
     async check(after: string) {
       expect(errors, `JavaScript error after: ${after}`).toEqual([]);
       await expect(
+        page.getByRole("alert"),
+        `crash message after: ${after}`,
+      ).toHaveCount(0);
+      await expect(
         page.locator("main"),
         `blank page after: ${after}`,
       ).not.toBeEmpty();
       await expect(page.locator("h2").first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(
+        overflow,
+        `page wider than the screen after: ${after}`,
+      ).toBeLessThanOrEqual(0);
     },
   };
 }
@@ -112,7 +132,9 @@ test("edit a game and see the change everywhere", async ({ page }) => {
   await page.getByLabel(/Udstyr/).fill("Spand\nVatkugler");
   await page.getByLabel("Navn").fill("Kop-hænder 2");
   await page.getByRole("button", { name: "Gem" }).click();
-  await expect(page.getByText(/Spand, Vatkugler/)).toBeVisible();
+  await expect(
+    page.locator("li", { hasText: "Kop-hænder 2" }).getByText(/🧰 2 ting/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Detaljer om Kop-hænder 2" }).click();
   await expect(page.getByRole("dialog").getByRole("listitem")).toHaveText([
     "Spand",
@@ -122,6 +144,7 @@ test("edit a game and see the change everywhere", async ({ page }) => {
 });
 
 test("old or broken saved data never gives a blank page", async ({ page }) => {
+  const g = guard(page); // once, before any reload, so errors while loading count too
   for (const saved of [
     "{oops",
     JSON.stringify({
@@ -146,7 +169,6 @@ test("old or broken saved data never gives a blank page", async ({ page }) => {
   ]) {
     await page.evaluate((s) => localStorage.setItem("julespil-v1", s), saved);
     await page.reload();
-    const g = guard(page);
     if (await page.getByRole("button", { name: "Vælg spil" }).isVisible())
       await page.getByRole("button", { name: "Vælg spil" }).click();
     await page.getByRole("button", { name: /^Ret / }).first().click();
@@ -196,4 +218,27 @@ test("random tapping (fixed seeds) never crashes or blanks the page", async ({
       await g.check(`seed ${seed}: ${trail.slice(-5).join(" > ")}`);
     }
   }
+});
+
+test("no screen is wider than the device (buttons stay reachable)", async ({
+  page,
+}) => {
+  const g = guard(page);
+  await g.check("step 1: choose games"); // long equipment text used to push ℹ️/✎ off-screen
+  await expect(
+    page.getByRole("button", { name: "Detaljer om Kop-hænder" }),
+  ).toBeInViewport();
+  await page.getByRole("button", { name: /Udstyr til de valgte spil/ }).click();
+  await g.check("equipment list");
+  await page.keyboard.press("Escape");
+  await setUpEvening(page);
+  await g.check("game list");
+  await page.getByRole("button", { name: /^\d+.*Kop-hænder/ }).click();
+  await page.getByText(/Udstyr \(/).click();
+  await g.check("game screen with equipment open");
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: /Stilling/ })
+    .click();
+  await g.check("standings");
 });

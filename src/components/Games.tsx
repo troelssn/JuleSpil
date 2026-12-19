@@ -75,13 +75,14 @@ export function Games({ state, onGames, onOpen, onNeedPlayers }: Props) {
         setEditing(details);
       }}
       onStart={
-        selected.some((x) => x.id === details.id)
+        details.selected && !needPlayers
           ? () => {
               setDetails(null);
               onOpen(details.id);
             }
           : undefined
       }
+      onNeedTeams={details.selected && needPlayers ? onNeedPlayers : undefined}
     />
   ) : null;
 
@@ -122,7 +123,7 @@ export function Games({ state, onGames, onOpen, onNeedPlayers }: Props) {
                   <span className="sub">
                     {g.mode === "placering" ? "Placering" : "Point"}
                     {g.equipment?.length
-                      ? ` · 🧰 ${g.equipment.join(", ")}`
+                      ? ` · 🧰 ${g.equipment.length} ting`
                       : ""}
                   </span>
                 </span>
@@ -276,7 +277,7 @@ function GameEditor({
       <label className="field">
         Udstyr (én ting pr. linje)
         <textarea
-          rows={4}
+          rows={6}
           value={equipmentText}
           placeholder={"6 plastikkopper\n1 bind for øjnene"}
           onChange={(e) => setEquipmentText(e.target.value)}

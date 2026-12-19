@@ -43,7 +43,7 @@ export default function App() {
 
       <main>
         <ErrorBoundary
-          key={`${tab}:${openGame ?? ""}`}
+          resetKey={`${tab}:${openGame ?? ""}`}
           onRecover={() => go("spil")}
         >
           {game ? (

@@ -227,14 +227,101 @@ describe("teams and playing", () => {
 
   it("every tab works, also before anything is set up", async () => {
     const user = start();
-    for (const tab of [/Hold/, /Stilling/, /Spil/]) {
+    for (const [tab, title] of [
+      [/Hold/, "Aftenens hold"],
+      [/Stilling/, "Stillingen"],
+      [/Spil/, "Vælg aftenens spil"],
+    ] as const) {
       await user.click(
         within(screen.getByRole("navigation")).getByRole("button", {
           name: tab,
         }),
       );
-      expect(heading()).toBeTruthy();
+      expect(heading()).toHaveTextContent(title);
+      expect(screen.queryByRole("alert")).toBeNull();
     }
+  });
+});
+
+describe("details sheet", () => {
+  it("locks page scrolling while open and unlocks on ✕, Escape and outside tap", async () => {
+    const user = start();
+    const open = () =>
+      user.click(
+        screen.getByRole("button", { name: "Detaljer om Kop-hænder" }),
+      );
+    for (const close of [
+      () => user.click(screen.getByRole("button", { name: "Luk" })),
+      () => user.keyboard("{Escape}"),
+      () => user.click(document.querySelector(".sheet-backdrop")!),
+    ]) {
+      await open();
+      expect(document.body).toHaveClass("no-scroll");
+      await close();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.body).not.toHaveClass("no-scroll");
+    }
+  });
+
+  it("offers ▶ only for a chosen game when teams exist", async () => {
+    const user = start();
+    // Step 1, no teams: a chosen game says "Opret hold først", never ▶.
+    await user.click(
+      screen.getByRole("button", { name: "Detaljer om Snup koppen" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: /Spil Snup koppen/ }),
+    ).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Opret hold først/ }));
+    expect(heading()).toHaveTextContent("Aftenens hold");
+
+    await addTeams(user, ["Hold Rudolf", "Mormor"]);
+    await user.click(screen.getByRole("button", { name: /Start spillene/ }));
+    await user.click(screen.getByRole("button", { name: "Vælg spil" }));
+    // An unchosen game: neither ▶ nor "Opret hold".
+    await user.click(screen.getByRole("checkbox", { name: /Snup koppen/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Detaljer om Snup koppen" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: /Spil Snup koppen/ }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Opret hold først/ }),
+    ).toBeNull();
+    await user.keyboard("{Escape}");
+    // A chosen game with teams: ▶ is there.
+    await user.click(
+      screen.getByRole("button", { name: "Detaljer om Kop-hænder" }),
+    );
+    expect(
+      screen.getByRole("button", { name: /Spil Kop-hænder/ }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("blocked or full storage (Safari private mode)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("keeps playing when saving fails", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    const user = start();
+    await setUpEvening(user);
+    await user.click(screen.getByRole("button", { name: /^\d+.*Snup koppen/ }));
+    await user.click(screen.getByRole("button", { name: "Plus for Mormor" }));
+    await user.click(screen.getByRole("button", { name: "Afslut spil" }));
+    expect(screen.getByText(/Vinder: Mormor/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("starts normally when reading fails", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    start();
+    expect(heading()).toHaveTextContent("Vælg aftenens spil");
   });
 });
 

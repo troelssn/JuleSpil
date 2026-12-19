@@ -141,7 +141,13 @@ body {
   padding: 0;
   margin: 0 0 14px;
   display: grid;
+  /* minmax(0, …) so long text (equipment) is cut with … instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+.list > li,
+.selectable label {
+  min-width: 0;
 }
 
 .card {
@@ -543,10 +549,10 @@ html {
 @media (min-width: 1000px) {
   /* iPad landscape: players and games side by side in two columns. */
   .list {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .podium {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -650,6 +656,7 @@ body.no-scroll {
 }
 .kit-btn {
   margin-bottom: 12px;
+  min-height: 44px;
 }
 .equip-box {
   margin: 0 0 14px;
@@ -661,7 +668,9 @@ body.no-scroll {
 .equip-box summary {
   font-weight: 800;
   cursor: pointer;
-  padding: 4px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 .equip-box .equipment {
   margin-top: 8px;
