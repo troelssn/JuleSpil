@@ -51,8 +51,8 @@ const EQUIPMENT: Record<string, string[]> = {
     "Et bord",
   ],
   "skumfidus-sugeroer": [
-    "10 plastikkopper",
-    "10 skumfiduser",
+    "5 plastikkopper pr. hold",
+    "1 skumfidus pr. hold",
     "1 sugerør pr. hold",
   ],
   "hungry-hippo": [
@@ -108,9 +108,9 @@ export const DEFAULT_GAMES: Game[] = [
   g(
     "skumfidus-sugeroer",
     "🍡",
-    "Pust skumfidusen ned med sugerør",
+    "Sug skumfidusen fra kop til kop",
     "placering",
-    "To rækker kopper med en skumfidus ovenpå hver. Pust skumfiduserne ned gennem et sugerør. Først til at tømme sin række vinder.",
+    "Hvert hold har en række kopper og én skumfidus i den første kop. Sug gennem sugerøret, så skumfidusen sidder fast, og flyt den fra kop til kop uden at bruge hænderne. Først til den sidste kop vinder.",
   ),
   g(
     "hungry-hippo",

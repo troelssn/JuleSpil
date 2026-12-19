@@ -82,7 +82,7 @@ describe("choosing games", () => {
       "Bold fra kop til kop": "1 pr. hold",
       "Sig ikke tallet samtidig": "Alle på én gang",
       "Flip-cup kryds og bolle": "1 pr. hold",
-      "Pust skumfidusen ned med sugerør": "1 pr. hold",
+      "Sug skumfidusen fra kop til kop": "1 pr. hold",
       "Hungry Hungry Hippo": "2 pr. hold",
       "Snup koppen": "1 pr. hold",
     };
@@ -137,6 +137,13 @@ describe("choosing games", () => {
     expect(g.equipment).toContain("10 bordtennisbolde");
     expect(g.description).toMatch(/på hovedet.*bordtennisbold/);
     expect(JSON.stringify(g)).not.toMatch(/skumfidus/i);
+  });
+
+  it("the straw game is about sucking, not blowing", () => {
+    const g = DEFAULT_GAMES.find((x) => x.id === "skumfidus-sugeroer")!;
+    expect(g.name).toBe("Sug skumfidusen fra kop til kop");
+    expect(g.description).toMatch(/Sug gennem sugerøret/);
+    expect(JSON.stringify(g)).not.toMatch(/pust/i);
   });
 
   it("the teams screen says the teams should be equally big", async () => {
