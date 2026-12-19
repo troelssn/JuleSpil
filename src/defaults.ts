@@ -33,15 +33,11 @@ const PER_TEAM: Record<string, number | "alle"> = {
 const EQUIPMENT: Record<string, string[]> = {
   "kop-haender": [
     "4 plastikkopper pr. hold (én til hver hånd)",
-    "En pose skumfiduser",
+    "En stor pose skumfiduser",
     "1 spand eller skål pr. hold",
     "Stopur (telefonen)",
   ],
-  "pust-dem-ned": [
-    "10 plastikkopper",
-    "10 skumfiduser eller bordtennisbolde",
-    "Et langt bord",
-  ],
+  "pust-dem-ned": ["10 plastikkopper", "10 bordtennisbolde", "Et langt bord"],
   "bold-kop-til-kop": [
     "6–8 plastikkopper pr. hold",
     "Vand",
@@ -86,7 +82,7 @@ export const DEFAULT_GAMES: Game[] = [
     "💨",
     "Pust dem ned",
     "placering",
-    "En række kopper på hver side af bordet med en skumfidus eller bordtennisbold ovenpå hver. Pust tingene ned én kop ad gangen. Først færdig vinder.",
+    "Kopperne står på hovedet i en række med en bordtennisbold oven på bunden af hver kop. Når du løfter en kop, skal bolden ramme en af de andre kopper. Først færdig med sin række vinder.",
   ),
   g(
     "bold-kop-til-kop",

@@ -127,9 +127,16 @@ describe("choosing games", () => {
 
   it("Kop-hænder is played with marshmallows, not cotton balls", () => {
     const kop = DEFAULT_GAMES.find((g) => g.id === "kop-haender")!;
-    expect(kop.equipment).toContain("En pose skumfiduser");
+    expect(kop.equipment).toContain("En stor pose skumfiduser");
     expect(kop.description).toMatch(/skumfiduser/);
     expect(JSON.stringify(kop)).not.toMatch(/vatkugle/i);
+  });
+
+  it("Pust dem ned: upside-down cups with a table tennis ball on top", () => {
+    const g = DEFAULT_GAMES.find((x) => x.id === "pust-dem-ned")!;
+    expect(g.equipment).toContain("10 bordtennisbolde");
+    expect(g.description).toMatch(/på hovedet.*bordtennisbold/);
+    expect(JSON.stringify(g)).not.toMatch(/skumfidus/i);
   });
 
   it("the teams screen says the teams should be equally big", async () => {
