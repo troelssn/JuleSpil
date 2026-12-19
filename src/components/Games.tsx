@@ -6,6 +6,8 @@ type Props = {
   state: State;
   onGames: (games: Game[]) => void;
   onOpen: (gameId: string) => void;
+  /** Go on to creating teams/players (step 2). */
+  onNeedPlayers: () => void;
 };
 
 const blank = (): Game => ({
@@ -18,11 +20,12 @@ const blank = (): Game => ({
   custom: true,
 });
 
-export function Games({ state, onGames, onOpen }: Props) {
+export function Games({ state, onGames, onOpen, onNeedPlayers }: Props) {
   const [editing, setEditing] = useState<Game | null>(null);
-  // Start in the chooser until the evening has begun (no results yet).
+  // Step 1 is choosing games: start there until teams/players exist and nothing is played yet.
+  const needPlayers = state.players.length < 2;
   const [choosing, setChoosing] = useState(
-    () => Object.keys(state.results).length === 0,
+    () => needPlayers && Object.keys(state.results).length === 0,
   );
   const selected = state.games.filter((g) => g.selected);
   useEffect(() => window.scrollTo(0, 0), [choosing, editing]);
@@ -58,6 +61,7 @@ export function Games({ state, onGames, onOpen }: Props) {
   if (choosing || selected.length === 0) {
     return (
       <section className="panel">
+        <p className="step">Trin 1 af 2</p>
         <h2>Vælg aftenens spil</h2>
         <ul className="list">
           {state.games.map((g) => (
@@ -104,9 +108,12 @@ export function Games({ state, onGames, onOpen }: Props) {
         <button
           className="btn btn-red wide"
           disabled={selected.length === 0}
-          onClick={() => setChoosing(false)}
+          onClick={() => {
+            setChoosing(false);
+            if (needPlayers) onNeedPlayers();
+          }}
         >
-          Klar! ({selected.length} spil)
+          {needPlayers ? "Videre: opret hold →" : `Klar! (${selected.length} spil)`}
         </button>
       </section>
     );
@@ -123,6 +130,11 @@ export function Games({ state, onGames, onOpen }: Props) {
           Vælg spil
         </button>
       </div>
+      {needPlayers && (
+        <button className="btn btn-red wide" onClick={onNeedPlayers}>
+          Opret hold først →
+        </button>
+      )}
       <ul className="list">
         {selected.map((g, i) => {
           const r = state.results[g.id];

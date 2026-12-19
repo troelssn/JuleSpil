@@ -23,7 +23,7 @@ export function Scoreboard({
       </p>
 
       {rows.length === 0 ? (
-        <p className="hint">Tilføj spillere først.</p>
+        <p className="hint">Opret hold først.</p>
       ) : (
         <ol className="list podium">
           {rows.map((r) => (
@@ -80,7 +80,7 @@ export function Scoreboard({
         onClick={() => {
           if (
             confirm(
-              "Slet alle resultater og start en ny juleaften? Spillere og spil bliver gemt.",
+              "Slet alle resultater og start en ny juleaften? Hold og spil bliver gemt.",
             )
           )
             onReset();

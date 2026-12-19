@@ -52,7 +52,7 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
       {game.mode === "placering" ? (
         <>
           <p className="hint">
-            Tryk på spillerne i den rækkefølge de bliver færdige. Tryk igen for
+            Tryk på holdene i den rækkefølge de bliver færdige. Tryk igen for
             at fortryde.
           </p>
           <ul className="list">
