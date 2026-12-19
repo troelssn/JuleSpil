@@ -1,5 +1,7 @@
 import {
   emptyResult,
+  PAIR_HINT,
+  perTeamText,
   places,
   starsForPlace,
   type Game,
@@ -50,6 +52,15 @@ export function GameView({ game, players, result, onResult, onBack }: Props) {
       </h2>
       {game.description && <p className="rules">{game.description}</p>}
       <Equipment game={game} compact />
+      {game.perTeam !== undefined && (
+        <p className="per-team">
+          {/* Only the short version here, so the team buttons stay on screen. */}
+          <strong>👥 {perTeamText(game)}</strong>
+          {typeof game.perTeam === "number" && game.perTeam >= 2 && (
+            <> {PAIR_HINT}</>
+          )}
+        </p>
+      )}
 
       {game.mode === "placering" ? (
         <>

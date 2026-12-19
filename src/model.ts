@@ -13,6 +13,8 @@ export type Game = {
   /** What you need to play, one item per entry (fx "6 plastikkopper"). */
   equipment?: string[];
   mode: ScoreMode;
+  /** How many from each team play at the same time; "alle" = the whole team. */
+  perTeam?: number | "alle";
   /** For point mode: true when the lowest score wins (fx færrest strafpoint). */
   lowWins?: boolean;
   selected: boolean;
@@ -115,6 +117,36 @@ export function standings(state: State): Standing[] {
         : i + 1;
   });
   return rows;
+}
+
+/** Short label for cards, fx "👥 1 pr. hold". */
+export function perTeamShort(game: Game) {
+  if (game.perTeam === undefined) return "";
+  return game.perTeam === "alle"
+    ? "👥 Alle på én gang"
+    : `👥 ${game.perTeam} pr. hold`;
+}
+
+/** Who plays, as a sentence. */
+export function perTeamText(game: Game) {
+  if (game.perTeam === undefined) return "";
+  return game.perTeam === "alle"
+    ? "Alle hold er med på én gang."
+    : `${game.perTeam} fra hvert hold ad gangen.`;
+}
+
+/** Teams of different sizes: the smaller team sends someone more than once. */
+export const FAIR_TEAMS =
+  "Bedst med lige store hold. Er et hold mindre, spiller nogen fra det hold flere gange.";
+
+/** Games played in pairs, when a team is a single person. */
+export const PAIR_HINT =
+  "Er I kun én på holdet, så lån en makker fra et andet hold.";
+
+/** The extra advice for a game: none when everybody plays at once. */
+export function teamHints(game: Game): string[] {
+  if (typeof game.perTeam !== "number") return [];
+  return game.perTeam >= 2 ? [FAIR_TEAMS, PAIR_HINT] : [FAIR_TEAMS];
 }
 
 /** One line explaining how the winner of a game is found. */

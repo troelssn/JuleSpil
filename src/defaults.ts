@@ -13,8 +13,21 @@ const g = (
   mode,
   description,
   equipment: EQUIPMENT[id] ?? [],
+  perTeam: PER_TEAM[id] ?? 1,
   selected: true,
 });
+
+/** How many from each team play at the same time ("alle" = the whole team). */
+const PER_TEAM: Record<string, number | "alle"> = {
+  "kop-haender": 2, // pairs that take turns
+  "pust-dem-ned": 1,
+  "bold-kop-til-kop": 1,
+  "sig-ikke-tallet": "alle",
+  "flip-cup-kryds-bolle": 1,
+  "skumfidus-sugeroer": 1,
+  "hungry-hippo": 2, // one on the floor, one holding the legs
+  "snup-koppen": 1,
+};
 
 /** What each game needs. Amounts are for two teams; scale up for more. */
 const EQUIPMENT: Record<string, string[]> = {

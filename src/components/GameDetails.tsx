@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { winText, type Game } from "../model";
+import { perTeamText, teamHints, winText, type Game } from "../model";
 
 /** A panel that slides up over the page. Closes on ✕, Escape or a tap outside. */
 export function Sheet({
@@ -92,6 +92,17 @@ export function GameDetails({
     >
       <h3>🧰 Udstyr</h3>
       <EquipmentList items={game.equipment} />
+      {game.perTeam !== undefined && (
+        <>
+          <h3>👥 Hvem spiller</h3>
+          <p>{perTeamText(game)}</p>
+          {teamHints(game).map((h) => (
+            <p key={h} className="hint small">
+              {h}
+            </p>
+          ))}
+        </>
+      )}
       <h3>📜 Regler</h3>
       <p className="rules">
         {game.description || "Ingen regler skrevet endnu."}
