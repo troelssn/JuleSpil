@@ -83,8 +83,8 @@ export const DEFAULT_GAMES: Game[] = [
   ),
   g(
     "pust-dem-ned",
-    "💨",
-    "Pust dem ned",
+    "🎯",
+    "Ram koppen",
     "placering",
     "Kopperne står på hovedet på en række med en bordtennisbold oven på bunden af hver kop. Løft én kop ad gangen, så bolden falder – den skal ramme en af de andre kopper. Først færdig med sin række vinder.",
   ),
@@ -107,7 +107,7 @@ export const DEFAULT_GAMES: Game[] = [
     "❌",
     "Flip-cup kryds og bolle",
     "placering",
-    "Kryds-og-bolle-gitter tapet på bordet, to hold med hver sin farve kopper. Vip en kop, så den lander med bunden opad, før du må sætte den på et felt. Først tre på stribe vinder.",
+    "Kryds-og-bolle-gitter tapet på bordet, to hold med hver sin farve kopper. Flip en kop, så den lander med bunden opad, før du må sætte den på et felt. Først tre på stribe vinder.",
   ),
   g(
     "skumfidus-sugeroer",

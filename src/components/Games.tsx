@@ -6,6 +6,8 @@ type Props = {
   state: State;
   /** Turn a game on or off for the evening. The games themselves cannot be edited. */
   onToggle: (gameId: string) => void;
+  /** Choose all games (true) or none (false). */
+  onSetAll: (selected: boolean) => void;
   onOpen: (gameId: string) => void;
   /** Go on to creating teams (step 2). */
   onNeedPlayers: () => void;
@@ -35,7 +37,13 @@ export function Equipment({
   );
 }
 
-export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
+export function Games({
+  state,
+  onToggle,
+  onSetAll,
+  onOpen,
+  onNeedPlayers,
+}: Props) {
   const [details, setDetails] = useState<Game | null>(null);
   // Step 1 is choosing games: start there until teams exist and nothing is played yet.
   const needPlayers = state.players.length < 2;
@@ -73,12 +81,37 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
     </button>
   );
 
+  const allChosen = state.games.every((g) => g.selected);
+  // Shown both at the top and at the bottom of the list.
+  const nextButton = (wide: boolean) => (
+    <button
+      className={`btn btn-red ${wide ? "wide" : "small"}`}
+      disabled={selected.length === 0}
+      onClick={() => {
+        setChoosing(false);
+        if (needPlayers) onNeedPlayers();
+      }}
+    >
+      {needPlayers ? "Videre: opret hold →" : `Klar! (${selected.length} spil)`}
+    </button>
+  );
+
   if (choosing || selected.length === 0) {
     return (
       <section className="panel">
         {overlay}
         <p className="step">Trin 1 af 2</p>
         <h2>Vælg aftenens spil</h2>
+        <div className="row choose-top">
+          <button
+            className="btn btn-ghost small"
+            onClick={() => onSetAll(!allChosen)}
+          >
+            {allChosen ? "Vælg ingen" : "Vælg alle"}
+          </button>
+          <span className="grow" />
+          {nextButton(false)}
+        </div>
         <ul className="list">
           {state.games.map((g) => (
             <li
@@ -107,18 +140,7 @@ export function Games({ state, onToggle, onOpen, onNeedPlayers }: Props) {
             </li>
           ))}
         </ul>
-        <button
-          className="btn btn-red wide"
-          disabled={selected.length === 0}
-          onClick={() => {
-            setChoosing(false);
-            if (needPlayers) onNeedPlayers();
-          }}
-        >
-          {needPlayers
-            ? "Videre: opret hold →"
-            : `Klar! (${selected.length} spil)`}
-        </button>
+        {nextButton(true)}
       </section>
     );
   }

@@ -85,7 +85,7 @@ export function Players({ players, onChange, onNext }: Props) {
         disabled={players.length < 2}
         onClick={onNext}
       >
-        Start spillene →
+        Start julespillene →
       </button>
       {players.length === 1 && (
         <p className="hint center">Der skal være mindst 2 hold.</p>

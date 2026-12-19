@@ -35,9 +35,11 @@ async function addTeams(
 
 /** Choose games → create two teams → arrive at the game list. */
 async function setUpEvening(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: /Videre: opret hold/ }));
+  await user.click(
+    screen.getAllByRole("button", { name: /Videre: opret hold/ })[0],
+  );
   await addTeams(user, ["Hold Rudolf", "Mormor"]);
-  await user.click(screen.getByRole("button", { name: /Start spillene/ }));
+  await user.click(screen.getByRole("button", { name: /Start julespillene/ }));
   expect(heading()).toHaveTextContent("Aftenens spil");
 }
 
@@ -78,7 +80,7 @@ describe("choosing games", () => {
   it("every game says how many from each team play, and teams should be equal", async () => {
     const expected: Record<string, string> = {
       "Kop-hænder": "2 pr. hold",
-      "Pust dem ned": "1 pr. hold",
+      "Ram koppen": "1 pr. hold",
       "Bold fra kop til kop": "1 pr. hold",
       "Sig ikke tallet samtidig": "Alle på én gang",
       "Flip-cup kryds og bolle": "1 pr. hold",
@@ -97,7 +99,7 @@ describe("choosing games", () => {
       expect(card).toHaveTextContent(label);
     }
     await user.click(
-      screen.getByRole("button", { name: "Detaljer om Pust dem ned" }),
+      screen.getByRole("button", { name: "Detaljer om Ram koppen" }),
     );
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("1 fra hvert hold ad gangen.");
@@ -132,7 +134,7 @@ describe("choosing games", () => {
     expect(JSON.stringify(kop)).not.toMatch(/vatkugle/i);
   });
 
-  it("Pust dem ned: upside-down cups with a table tennis ball on top", () => {
+  it("Ram koppen: upside-down cups with a table tennis ball on top", () => {
     const g = DEFAULT_GAMES.find((x) => x.id === "pust-dem-ned")!;
     expect(g.equipment).toContain("5 bordtennisbolde pr. hold");
     expect(g.description).toMatch(/på hovedet.*bordtennisbold/);
@@ -146,10 +148,57 @@ describe("choosing games", () => {
     expect(JSON.stringify(g)).not.toMatch(/pust/i);
   });
 
+  it("Vælg ingen / Vælg alle at the top turns every game off and on", async () => {
+    const user = start();
+    const boxes = () => screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes().every((b) => b.checked)).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Vælg ingen" }));
+    expect(boxes().every((b) => !b.checked)).toBe(true);
+    // Nothing chosen: both "Videre" buttons are disabled.
+    for (const b of screen.getAllByRole("button", {
+      name: /Videre: opret hold/,
+    }))
+      expect(b).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Vælg alle" }));
+    expect(boxes().every((b) => b.checked)).toBe(true);
+    // One off: the button offers "Vælg alle" again.
+    await user.click(boxes()[0]);
+    expect(
+      screen.getByRole("button", { name: "Vælg alle" }),
+    ).toBeInTheDocument();
+  });
+
+  it("Videre: opret hold is at the top of the list as well as the bottom", async () => {
+    const user = start();
+    const buttons = screen.getAllByRole("button", {
+      name: /Videre: opret hold/,
+    });
+    expect(buttons).toHaveLength(2);
+    const firstGame = screen.getAllByRole("checkbox")[0];
+    expect(
+      buttons[0].compareDocumentPosition(firstGame) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await user.click(buttons[0]);
+    expect(heading()).toHaveTextContent("Aftenens hold");
+    expect(
+      screen.getByRole("button", { name: "Start julespillene →" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renamed texts: Ram koppen and Flip en kop", () => {
+    const names = DEFAULT_GAMES.map((g) => g.name);
+    expect(names).toContain("Ram koppen");
+    expect(names).not.toContain("Pust dem ned");
+    const flip = DEFAULT_GAMES.find((g) => g.id === "flip-cup-kryds-bolle")!;
+    expect(flip.description).toMatch(/Flip en kop/);
+    expect(flip.description).not.toMatch(/Vip/);
+  });
+
   it("the teams screen says the teams should be equally big", async () => {
     const user = start();
     await user.click(
-      screen.getByRole("button", { name: /Videre: opret hold/ }),
+      screen.getAllByRole("button", { name: /Videre: opret hold/ })[0],
     );
     expect(
       screen.getByText(/lige store hold.*flere gange/),
@@ -208,10 +257,12 @@ describe("choosing games", () => {
     const user = start();
     await user.click(screen.getByRole("checkbox", { name: /Kop-hænder/ }));
     await user.click(
-      screen.getByRole("button", { name: /Videre: opret hold/ }),
+      screen.getAllByRole("button", { name: /Videre: opret hold/ })[0],
     );
     await addTeams(user, ["Hold Rudolf", "Mormor"]);
-    await user.click(screen.getByRole("button", { name: /Start spillene/ }));
+    await user.click(
+      screen.getByRole("button", { name: /Start julespillene/ }),
+    );
     expect(
       screen.queryByRole("button", { name: /^\d+.*Kop-hænder/ }),
     ).toBeNull();
@@ -240,9 +291,7 @@ describe("teams and playing", () => {
     await setUpEvening(user);
 
     // Placement game: Mormor first, Hold Rudolf second.
-    await user.click(
-      screen.getByRole("button", { name: /^\d+.*Pust dem ned/ }),
-    );
+    await user.click(screen.getByRole("button", { name: /^\d+.*Ram koppen/ }));
     await user.click(screen.getByRole("button", { name: /Mormor/ }));
     await user.click(screen.getByRole("button", { name: /Hold Rudolf/ }));
     await user.click(screen.getByRole("button", { name: "Afslut spil" }));
@@ -346,7 +395,9 @@ describe("details sheet", () => {
     expect(heading()).toHaveTextContent("Aftenens hold");
 
     await addTeams(user, ["Hold Rudolf", "Mormor"]);
-    await user.click(screen.getByRole("button", { name: /Start spillene/ }));
+    await user.click(
+      screen.getByRole("button", { name: /Start julespillene/ }),
+    );
     await user.click(screen.getByRole("button", { name: "Vælg spil" }));
     // An unchosen game: neither ▶ nor "Opret hold".
     await user.click(screen.getByRole("checkbox", { name: /Snup koppen/ }));

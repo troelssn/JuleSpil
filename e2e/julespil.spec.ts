@@ -39,12 +39,15 @@ function guard(page: Page) {
 }
 
 async function setUpEvening(page: Page) {
-  await page.getByRole("button", { name: /Videre: opret hold/ }).click();
+  await page
+    .getByRole("button", { name: /Videre: opret hold/ })
+    .first()
+    .click();
   for (const n of ["Hold Rudolf", "Mormor"]) {
     await page.getByLabel("Holdnavn").fill(n);
     await page.getByRole("button", { name: "Tilføj" }).click();
   }
-  await page.getByRole("button", { name: /Start spillene/ }).click();
+  await page.getByRole("button", { name: /Start julespillene/ }).click();
   await expect(
     page.getByRole("heading", { name: "Aftenens spil" }),
   ).toBeVisible();
@@ -93,7 +96,7 @@ test("a whole evening: choose games, teams, play, standings, reload", async ({
 }) => {
   const g = guard(page);
   await setUpEvening(page);
-  await page.getByRole("button", { name: /^\d+.*Pust dem ned/ }).click();
+  await page.getByRole("button", { name: /^\d+.*Ram koppen/ }).click();
   await page.getByRole("button", { name: /Mormor/ }).click();
   await page.getByRole("button", { name: /Hold Rudolf/ }).click();
   await page.getByRole("button", { name: "Afslut spil" }).click();
@@ -286,6 +289,14 @@ test("no screen is wider than the device (buttons stay reachable)", async ({
 }) => {
   const g = guard(page);
   await g.check("step 1: choose games"); // long equipment text used to push ℹ️ off-screen
+  // "Point · 👥 2 pr. hold" must not be cut to "2 …" on a small phone.
+  expect(
+    await page
+      .locator(".selectable .sub")
+      .evaluateAll(
+        (es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+      ),
+  ).toBe(0);
   await expect(
     page.getByRole("button", { name: "Detaljer om Kop-hænder" }),
   ).toBeInViewport();

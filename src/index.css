@@ -636,10 +636,9 @@ body.no-scroll {
   width: 44px;
   height: 44px;
 }
+/* May wrap: on a small iPhone "Point · 👥 2 pr. hold" was cut to "2 …". */
 .selectable .sub {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* Equipment on each game's card */
@@ -773,4 +772,9 @@ body.no-scroll {
 }
 .fair-teams {
   margin-top: 14px;
+}
+.choose-top {
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
