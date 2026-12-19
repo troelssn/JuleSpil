@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GAME_EMOJIS } from "../defaults";
 import { newId, type Game, type State } from "../model";
 
@@ -25,6 +25,7 @@ export function Games({ state, onGames, onOpen }: Props) {
     () => Object.keys(state.results).length === 0,
   );
   const selected = state.games.filter((g) => g.selected);
+  useEffect(() => window.scrollTo(0, 0), [choosing, editing]);
 
   const save = (g: Game) => {
     const exists = state.games.some((x) => x.id === g.id);
