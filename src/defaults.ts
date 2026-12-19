@@ -33,13 +33,13 @@ const PER_TEAM: Record<string, number | "alle"> = {
 const EQUIPMENT: Record<string, string[]> = {
   "kop-haender": [
     "4 plastikkopper pr. hold (én til hver hånd)",
-    "En pose vatkugler",
+    "En stor pose skumfiduser",
     "1 spand eller skål pr. hold",
     "Stopur (telefonen)",
   ],
   "pust-dem-ned": [
-    "10 plastikkopper",
-    "10 skumfiduser eller bordtennisbolde",
+    "5 plastikkopper pr. hold",
+    "5 bordtennisbolde pr. hold",
     "Et langt bord",
   ],
   "bold-kop-til-kop": [
@@ -55,8 +55,8 @@ const EQUIPMENT: Record<string, string[]> = {
     "Et bord",
   ],
   "skumfidus-sugeroer": [
-    "10 plastikkopper",
-    "10 skumfiduser",
+    "5 plastikkopper pr. hold",
+    "1 skumfidus pr. hold",
     "1 sugerør pr. hold",
   ],
   "hungry-hippo": [
@@ -79,14 +79,14 @@ export const DEFAULT_GAMES: Game[] = [
     "🥤",
     "Kop-hænder",
     "point",
-    "Hold à to. Begge har en plastikkop på hver hånd og må kun samle vatkugler op med kopperne. Løb dem over i holdets spand, og skift så med din makker. Flest vatkugler i spanden, når tiden er gået, vinder.",
+    "Hold à to. Begge har en plastikkop på hver hånd og må kun samle skumfiduser op med kopperne. Løb dem over i holdets spand, og skift så med din makker. Flest skumfiduser i spanden, når tiden er gået, vinder.",
   ),
   g(
     "pust-dem-ned",
     "💨",
     "Pust dem ned",
     "placering",
-    "En række kopper på hver side af bordet med en skumfidus eller bordtennisbold ovenpå hver. Pust tingene ned én kop ad gangen. Først færdig vinder.",
+    "Kopperne står på hovedet på en række med en bordtennisbold oven på bunden af hver kop. Løft én kop ad gangen, så bolden falder – den skal ramme en af de andre kopper. Først færdig med sin række vinder.",
   ),
   g(
     "bold-kop-til-kop",
@@ -112,9 +112,9 @@ export const DEFAULT_GAMES: Game[] = [
   g(
     "skumfidus-sugeroer",
     "🍡",
-    "Pust skumfidusen ned med sugerør",
+    "Sug skumfidusen fra kop til kop",
     "placering",
-    "To rækker kopper med en skumfidus ovenpå hver. Pust skumfiduserne ned gennem et sugerør. Først til at tømme sin række vinder.",
+    "Hvert hold har en række kopper og én skumfidus i den første kop. Sug gennem sugerøret, så skumfidusen sidder fast, og flyt den fra kop til kop uden at bruge hænderne. Først med skumfidusen i den sidste kop vinder.",
   ),
   g(
     "hungry-hippo",
