@@ -44,6 +44,14 @@ async function setUpEvening(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("choosing games", () => {
+  it("is called Familie julespillet", () => {
+    start();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Familie julespillet",
+    );
+    expect(document.body.textContent).not.toMatch(/JuleSpil/);
+  });
+
   it("starts on step 1 with the 8 games", () => {
     start();
     expect(heading()).toHaveTextContent("Vælg aftenens spil");
